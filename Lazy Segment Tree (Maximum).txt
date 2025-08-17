@@ -1,0 +1,40 @@
+
+ll tree[1000001 * 4];
+ll lazy[1000001 * 4];
+
+void update_lazy(int node, int start, int end) {
+	if(lazy[node]) {
+		tree[node] = lazy[node];
+		if(start != end) {
+			lazy[node*2] = lazy[node];
+			lazy[node*2+1] = lazy[node];
+		}
+		lazy[node] = 0;
+	}
+}
+
+ll get(int node, int start, int end, int left, int right) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return 0;
+	if(left <= start && end <= right) return tree[node];
+	int mid = (start + end) / 2;
+	return max(get(node*2, start, mid, left, right) , get(node*2+1, mid+1, end, left, right));
+}
+
+void update(int node, int start, int end, int left, int right, ll diff) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return;
+	if(left <= start && end <= right) {
+		tree[node] = diff;
+		if(start != end) {
+			lazy[node*2] = diff;
+			lazy[node*2+1] = diff;
+		}
+		return;
+	}
+
+	int mid = (start + end) / 2;
+	update(node*2, start, mid, left, right, diff);
+	update(node*2+1, mid+1, end, left, right, diff);
+	tree[node] = max(tree[node*2] , tree[node*2+1]);
+}

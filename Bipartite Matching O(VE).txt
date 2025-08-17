@@ -1,0 +1,25 @@
+int A[1001], B[1001];
+vi adj[1001];
+bool vst[1001];
+
+bool DFS(int from) {
+	vst[from] = true;
+	for(auto to : adj[from]) {
+		if(B[to] == -1 || (!vst[B[to]] && DFS(B[to]))) {
+			A[from] = to, B[to] = from;
+			return true;
+		}
+	}
+	return false;
+}
+
+int match(ll N) {
+	int cnt = 0;
+	memset(A, -1, sf(A));
+	memset(B, -1, sf(B));
+	for(int i=1; i<=N; i++) {
+		memset(vst,false, sf(vst));
+		if(DFS(i)) cnt++;
+	}
+	return cnt;
+}

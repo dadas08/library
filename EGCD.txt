@@ -1,0 +1,21 @@
+// ax+by = gcd(a,b)
+ll EGCD(ll a, ll b, ll&x, ll&y)
+{
+    if(b==0)
+    {
+    	x=1; y=0;
+        return a;
+    }
+    ll d = EGCD(b,a%b,y,x);
+    y-=a/b*x;
+    return d;
+}
+
+bool CEGCD(ll a, ll b, ll c, ll& x, ll& y) {
+    int d = EGCD(a, b, x, y);
+    if (c%d) return false;
+    y = ((-y*c/d)%(a/d) + (a/d))%(a/d);
+    x = (c + b*y)/a;
+    return true;
+}
+//ax - by = c를 만족하는 해 (x, y)가 없으면 false를 리턴하고, 해가 있다면 true를 리턴하며 x, y >= 0을 만족하는 가장 작은 해를 찾아 준다고 한다.

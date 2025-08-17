@@ -1,0 +1,90 @@
+ll MOD = 1000000007;
+
+ll fpow(ll x, ll y, ll mod) {
+	if (!y) return 1%mod;
+	x %= mod;
+	ll ret = 1;
+	while(y > 0) {
+		if(y%2 == 1) ret = (ret*x)%mod;
+		x = (x*x)%mod;
+		y /= 2;
+	}
+	return ret;
+}
+
+vector<ll> berlekamp_massey(vector<ll> x, ll mod) {
+	vector<ll> ls, cur;
+	ll lf, ld;
+	for (ll i = 0; i < x.size(); i++) {
+		ll t = 0;
+		for (int j = 0; j < cur.size(); j++) {
+			t = (t + 1ll * x[i - j - 1] * cur[j]) % mod;
+		}
+		if ((t - x[i]) % mod == 0) continue;
+		if (cur.empty()) {
+			cur.resize(i + 1);
+			lf = i;
+			ld = (t - x[i]) % mod;
+			continue;
+		}
+		ll k = -(x[i] - t) * fpow(ld, mod - 2, mod) % mod;
+		vector<ll> c(i - lf - 1);
+		c.push_back(k);
+		for (auto& j : ls) c.push_back(-j * k % mod);
+		if (c.size() < cur.size()) c.resize(cur.size());
+		for (int j = 0; j < cur.size(); j++) {
+			c[j] = (c[j] + cur[j]) % mod;
+		}
+		if (i - lf + (int)ls.size() >= (int)cur.size()) {
+			tie(ls, lf, ld) = make_tuple(cur, i, (t - x[i]) % mod);
+		}
+		cur = c;
+	}
+	for (auto& i : cur) i = (i % mod + mod) % mod;
+	return cur;
+}
+
+// n번째 수열 구하기  rec : 점화식 / dp : 초깃값 : n번째
+ll get_nth(vl rec, vl dp, ll n) {
+	ll m = rec.size();
+	vl s(m), t(m);
+	s[0] = 1;
+	if (m != 1) t[1] = 1;
+	else t[0] = rec[0];
+	// FFT
+	auto mul = [&rec](vl v, vl w) {
+		ll m = v.size();
+		vl t(2 * m);
+		for (int j = 0; j < m; j++) {
+			for (int k = 0; k < m; k++) {
+				t[j + k] += 1ll * v[j] * w[k] % MOD;
+				if (t[j + k] >= MOD) t[j + k] -= MOD;
+			}
+		}
+		for (int j = 2 * m - 1; j >= m; j--) {
+			for (int k = 1; k <= m; k++) {
+				t[j - k] += 1ll * t[j] * rec[k - 1] % MOD;
+				if (t[j - k] >= MOD) t[j - k] -= MOD;
+			}
+		}
+		t.resize(m);
+		return t;
+	};
+	while (n) {
+		if (n & 1) s = mul(s, t);
+		t = mul(t, t);
+		n >>= 1;
+	}
+	ll ret = 0;
+	for (int i = 0; i < m; i++) ret += 1ll * s[i] * dp[i] % MOD;
+	return ret % MOD;
+}
+
+// x : 초기 수열 / n : 번째 값 찾기
+ll get(vl x, ll n) {
+	if (n < x.size()) return x[n];
+	vl v = berlekamp_massey(x, MOD);// 점화식 찾기
+	if (v.empty()) return 0;// 안만들어짐
+	return get_nth(v, x, n);
+}
+// get 수열 : 번째 호출하면 됨

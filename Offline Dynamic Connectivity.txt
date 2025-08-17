@@ -1,0 +1,98 @@
+struct UnionFindWithRollback {
+	int par[100100]; // 루트라면 , -(트리의 크기) 를 저장. 아니라면 부모를 저장
+	stack<tuple<int,int,int>> S;
+	UnionFindWithRollback() {
+		memset(par, -1, sizeof(par));
+	}
+
+	// O(log N) // 부모를 찾아 반환함
+	int find(int x) {
+		if(par[x]<0) return x;
+		return find(par[x]);
+	}
+
+	// O(log N)
+	bool uni(int x, int y) {
+		x = find(x), y = find(y);
+		if(x == y) return false;// かわらず
+		if(par[x] < par[y]) swap(x,y);// x가 항상 더 큼  -> x에 y를 달음
+		S.push({x, y, par[x]}); // 역추적
+		par[y] += par[x];
+		par[x] = y;
+		return true;
+	}
+
+	// O(1)
+	void rollback() {
+		int x = get<0>(S.top()), y = get<1>(S.top()), sz = get<2>(S.top());
+		par[y] -= sz;
+		par[x] = sz;
+		S.pop();
+	}
+};
+
+UnionFindWithRollback UF;
+
+vll tree[400400]; // 분할정복 과정을 트리로 나타낸 것
+
+//라이프타임이 s~e인 간선 u-v를 분할-정복 트리의 노드에 추가. (포함되면 추가)
+//조건 : l~r에 살아있는, 즉, s <= l && r <= e
+void init(int u, int v, int start, int end, int node, int left, int right) {
+	if(end < left || right < start) return;
+	if(start <= left && right <= end) {
+		tree[node].pb({u, v});
+		return;
+	}
+	int mid = (left+right)/2;
+	init(u, v, start, end, node*2, left, mid);
+	init(u, v, start, end, node*2+1, mid+1, right);
+}
+
+int query[100100][3];
+
+void get(int node, int left, int right) {
+	ll kawatta = 0;
+	for(auto &p : tree[node])
+		kawatta += UF.uni(p.f, p.s);// 이 아래로 내려가면 이것들은 공통적으로 있으므로 추가해줌
+	//리프에 도달했으면, 현재 구간이 쿼리라면 출력
+	if(left == right && query[left][0] == 3)
+		cout << (UF.find(query[left][1]) == UF.find(query[left][2])) << endl;
+	if(left != right) {
+		// 아래로 재귀
+		int mid = (left+right)/2;
+		get(node*2, left, mid);
+		get(node*2+1, mid+1, right);
+	}
+	//롤백
+	while(kawatta--)
+		UF.rollback();
+}
+
+void solve() {
+
+	int N, M;
+	cin >> N >> M;
+	for(int i=0; i<M; ++i) {
+		for (int j = 0; j < 3; ++j)
+			cin >> query[i][j];
+		if(query[i][1] > query[i][2])
+			swap(query[i][1], query[i][2]);
+	}
+	map<pii, int> ikiru; // 각 간선이 생존해있는 시간
+	for(int i=0; i<M; ++i) {
+		int &u = query[i][1], &v = query[i][2];
+		if(query[i][0] == 1) { //간선 추가
+			ikiru[ {u, v}] = i;// i부터 살기 시작함
+		} else if(query[i][0] == 2) { //간선 삭제
+			int s = ikiru[ {u, v}];// s ~ i까지 살음
+			init(u, v, s, i, 1, 0, M-1);// 간선을 트리에 박음
+			ikiru.erase({u, v});// 그리고 D짐
+		}
+	}
+	for(auto &p : ikiru) {
+		int u = p.f.f, v = p.f.s, s = p.s;
+		init(u, v, s, M-1, 1, 0, M-1);// 남은건 싹다 끝까지 산거임
+	}
+	get(1, 0, M-1);// 풀면 됨
+
+}

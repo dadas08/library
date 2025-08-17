@@ -1,0 +1,22 @@
+const int MAX_N = 1e6;
+ll sorted[MAX_N];
+vl SOR[MAX_N*2];
+
+void update(int bucket, int start, int end, int at, ll x) {
+	if(at<start || end<at) return;
+	SOR[bucket].pb(x);
+	if(start != end) {
+		update(bucket*2, start, (start+end)/2, at, x);
+		update(bucket*2+1, (start+end)/2+1, end, at, x);
+	}
+}
+
+ll get(int bucket, int start, int end, int left, int right, ll x) {
+	if(left>end || right<start) return 0;
+	if(left<=start && end<=right) return upper_bound(all(SOR[bucket]), x) - SOR[bucket].begin();
+	return get(bucket*2, start, (start+end)/2, left, right, x) + get(bucket*2+1, (start+end)/2+1, end, left, right, x);
+}
+
+void sortTree() {
+	for(int i=0; i<MAX_N*2; i++) sort(all(SOR[i]));
+}

@@ -1,0 +1,37 @@
+vector<pair<pair<int, int> , int> > Edge;
+ll Dist[300001];
+
+ll N, M;
+// N : 정점 && M : 간선
+
+// true : 참 // false : 음の　사이클 존재 
+bool Bellman_Ford() {
+	for (int i = 0;i<=300000;i++) {
+		Dist[i] = iINF;
+	}
+	Dist[1] = 0;
+	for (int i = 1; i<= N-1; i++) {
+		for (int j = 0; j<Edge.size(); j++) {
+			ll From = Edge[j].first.first;
+			ll To = Edge[j].first.second;
+			ll Cost = Edge[j].second;
+
+			if (Dist[From] == iINF) continue;
+			if (Dist[To] > Dist[From]+Cost) Dist[To]=Dist[From]+Cost;
+		}
+	}
+
+	for (int i = 0; i<Edge.size(); i++) {
+		ll From = Edge[i].first.first;
+		ll To = Edge[i].first.second;
+		ll Cost = Edge[i].second;
+
+		if (Dist[From] == iINF) continue;
+		if (Dist[To] > Dist[From]+Cost) {
+			cout << -1 << endl;
+			return false;
+		}
+	}
+
+	return true;
+}

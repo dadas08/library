@@ -1,0 +1,33 @@
+const int MAXN = 100;
+const int MAXS = 100;
+vector<vector<vector<ll>>> dp(MAXN + 1, vector<vector<ll>>(MAXS + 1, vector<ll>(MAXS + 1, 0)));
+
+ll fillDP(ll n, ll s) {
+	dp[0][0][0] = 1;
+	// dp[i][j][k] := i개 / 마지막수가 j / 총합 j
+	for (ll i = 0; i < n; i++) {
+		for (ll j = 0; j <= s; j++) {
+			for (int k = 0; k <= s; k++) {
+				for (int l = max((ll)1, j); l <= s; l++) {
+					ll ni = i + 1;
+					ll nj = l;
+					ll nk = k + l;
+					if (nk > s) continue;
+					dp[ni][nj][nk] += dp[i][j][k];
+				}
+			}
+		}
+	}
+}
+
+// O(N S^3)
+ll part(ll n, ll s) {
+	// s을 n개로 분리하는 경우의 수, 즉 분할수 (0이 포합될 수도 있음!)
+	ll ret = 0;
+	for (int i = 0; i<=n; i++) {
+		for (int j = 0; j <= s; j++) {
+			ret += dp[i][j][s];
+		}
+	}
+	return ret;
+}

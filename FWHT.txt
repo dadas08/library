@@ -1,0 +1,80 @@
+void fwht_and(vl &a, bool inv) {
+	ll dir = (inv ? (-1) : 1);
+	ll n = a.size();
+	for (ll s = 2, h = 1; s <= n; s <<= 1, h <<= 1)
+		for (ll l = 0; l < n; l += s)
+			for (ll i = 0; i < h; i++)
+				a[l + i] += dir * a[l + i + h];
+}
+
+void fwht_or(vl &a, bool inv) {
+	ll dir = (inv ? (-1) : (1));
+	ll n = a.size();
+	for (ll s = 2, h = 1; s <= n; s <<= 1, h <<= 1)
+		for (ll l = 0; l < n; l += s)
+			for (ll i = 0; i < h; i++)
+				a[l + i + h] += dir * a[l + i];
+}
+
+void fwht_xor(vl &a, bool inv) {
+	ll n = a.size();
+	for (ll s = 2, h = 1; s <= n; s <<= 1, h <<= 1) {
+		for (ll l = 0; l < n; l += s) {
+			for (ll i = 0; i < h; i++) {
+				ll t = a[i + l + h];
+				a[i + l + h] = a[i + l] - t;
+				a[i + l] += t;
+				if (inv) {
+					a[i + l] /= 2;
+					a[i + l + h] /= 2;
+				}
+			}
+		}
+	}
+}
+
+// 차수는 0부터 시작임! 두개 다 넣으면 둘이 곱해진 게 나옴
+vl mtpAND(vl & x, vl & y) {
+	vl v(x.begin(), x.end()), w(y.begin(), y.end());
+	ll n = 2;
+	while (n < max(v.size(),w.size())) n <<= 1;
+	v.resize(n);
+	w.resize(n);
+	fwht_and(v, 0);
+	fwht_and(w, 0);
+	for (ll i = 0; i < n; i++) v[i] *= w[i];
+	fwht_and(v, 1);
+	vl ans(n);
+	for (ll i = 0; i < n; i++) ans[i] = v[i];
+	return ans;
+}
+
+vl mtpOR(vl & x, vl & y) {
+	vl v(x.begin(), x.end()), w(y.begin(), y.end());
+	ll n = 2;
+	while (n < max(v.size(),w.size())) n <<= 1;
+	v.resize(n);
+	w.resize(n);
+	fwht_or(v, 0);
+	fwht_or(w, 0);
+	for (ll i = 0; i < n; i++) v[i] *= w[i];
+	fwht_or(v, 1);
+	vl ans(n);
+	for (ll i = 0; i < n; i++) ans[i] = v[i];
+	return ans;
+}
+
+vl mtpXOR(vl & x, vl & y) {
+	vl v(x.begin(), x.end()), w(y.begin(), y.end());
+	ll n = 2;
+	while (n < max(v.size(),w.size())) n <<= 1;
+	v.resize(n);
+	w.resize(n);
+	fwht_xor(v, 0);
+	fwht_xor(w, 0);
+	for (ll i = 0; i < n; i++) v[i] *= w[i];
+	fwht_xor(v, 1);
+	vl ans(n);
+	for (ll i = 0; i < n; i++) ans[i] = v[i];
+	return ans;
+}

@@ -1,0 +1,88 @@
+ull fpow(ll x, ll y, ll mod) {
+	if (!y) return 1%mod;
+	x %= mod;
+	ll ret = 1;
+	while(y > 0) {
+		if(y%2 == 1) ret = (ret*x)%mod;
+		x = (x*x)%mod;
+		y /= 2;
+	}
+	return (ull)ret;
+}
+
+//FFT_mod suggested_fft_mods[] = {
+//   { 7340033, 5, 4404020, 1 << 20 },
+//   { 415236097, 73362476, 247718523, 1<<22 },
+//   { 463470593, 428228038, 182429, 1<<21},
+//   { 998244353, 15311432, 469870224, 1 << 23 },
+//   { 918552577, 86995699, 324602258, 1 << 22 }
+//};
+
+ll w = 3;// 원시근을 여기 넣으면 됨 
+void NTT(vl &f,ll mod, bool intt = false) {
+	ll n = f.size(), j = 0;
+	vl root(n / 2);
+	for (ll i = 1; i < n; i++) {
+		int bit = (n >> 1);
+		while (j >= bit) {
+			j -= bit;
+			bit >>= 1;
+		}
+		j += bit;
+		if (i < j) swap(f[i], f[j]);
+	}
+	ll ang = fpow(w, (mod - 1) / n, mod);
+	if (intt) ang = fpow(ang, mod - 2, mod);
+	root[0] = 1;
+	for (int i = 1; i < (n >> 1); i++) root[i] = root[i - 1] * ang % mod;
+	for (int i = 2; i <= n; i <<= 1) {
+		int step = n / i;
+		for (int j = 0; j < n; j += i) {
+			for (int k = 0; k < (i >> 1); k++) {
+				long long u = f[j | k], v = f[j | k | i >> 1] * root[step * k] % mod;
+				f[j | k] = (u + v) % mod;
+				f[j | k | i >> 1] = (u - v) % mod;
+				if (f[j | k | i >> 1] < 0) f[j | k | i >> 1] += mod;
+			}
+		}
+	}
+	ll t = fpow(n, mod - 2, mod);
+	if (intt) for (int i = 0; i < n; i++) f[i] = f[i] * t % mod;
+}
+
+vl mtp(vl &_a, vl &_b, ll mod) {
+	vl a(_a.begin(), _a.end()), b(_b.begin(), _b.end());
+	ll n = 1;
+	while (n < a.size() + b.size()) n <<= 1;
+	a.resize(n);
+	b.resize(n);
+	NTT(a, mod, false);
+	NTT(b, mod, false);
+	for (int i = 0; i < n; i++) a[i] = a[i] * b[i] % mod;
+	NTT(a, mod, true);
+	return a;
+}
+
+// 3^(998244352/4) + (3^(998244352/4))^-1 = 0임
+
+//ll MOD1 = 998244353;// 원시근 3
+//ll MOD2 = 2281701377;// 원시근 3
+//
+//#define abs(x) (x<0?-x:x)
+//__int128 getRes(__int128 A, __int128 md) {
+//	if (A>=0) {
+//		return A%md;
+//	}else {
+//		return (md-(abs(A)%md))%md;
+//	}
+//}
+//
+//// 왼쪽에 MOD1, 오른쪽에 MOD2 
+//ll CRT(ll x, ll y) {
+//    __int128 MOD = (__int128) MOD1 * MOD2;
+//    __int128 tmpy = __int128(y) * MOD1;
+//    __int128 tmpx = __int128(x) * MOD2;
+//    __int128 tmp1 = getRes(getRes(tmpy, MOD) * 253522377LL, MOD);
+//    __int128 tmp2 = getRes(getRes(tmpx, MOD) * (-110916040LL), MOD);
+//    return (ll) (tmp1 + tmp2) % MOD;
+//}

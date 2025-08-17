@@ -1,0 +1,36 @@
+const ll MAXN = 4000000;
+const ll MAXN_STER = 5000;
+
+Mint frac[MAXN+1], inv[MAXN+1];
+Mint ster[MAXN_STER+1][MAXN_STER+1];
+
+void initComb() {
+	frac[0] = 1;
+	inv[0] = 1;
+	for (ll i = 1; i <= MAXN; i++) frac[i] = frac[i - 1] * i;
+	inv[MAXN] = ((Mint) 1)/frac[MAXN];
+	for (ll i = MAXN; i > 0; i--) inv[i - 1] = inv[i] * i;
+
+	ster[0][0] = 1;
+	for (ll i = 1; i<=MAXN_STER; i++) {
+		for (ll j = 1; j<=i; j++) {
+			ster[i][j] = ster[i-1][j-1] + (i-1)*ster[i-1][j];
+		}
+	}
+
+	return;
+}
+
+Mint C(ll n, ll k) {
+	if (n < k) return 0;
+	return frac[n] * inv[k] * inv[n - k];
+}
+
+Mint catalan(ll n) {
+	return C(2*n, n)/((Mint) n+1);
+}
+
+Mint sterling(ll n, ll k) {
+	if (n < k || n < 0 || k < 0) return 0;
+	return ster[n][k];
+}

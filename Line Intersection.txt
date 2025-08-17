@@ -1,0 +1,18 @@
+#define ppii pair<pii, pii>
+
+pii operator-(pii a, pii b) {
+	return pii{ a.first - b.first, a.second - b.second };
+}
+
+int CCW(pii A, pii B) {
+	ll ret = A.first * B.second - A.second * B.first;
+	return ret / abs(ret);
+}
+
+bool Cross(ppii& A, ppii& B) {
+	auto& [A1, A2] = A;
+	auto& [B1, B2] = B;
+	bool PA = CCW(A2 - A1, B1 - A1) != CCW(A2 - A1, B2 - A1);
+	bool PB = CCW(B2 - B1, A1 - B1) != CCW(B2 - B1, A2 - B1);
+	return PA && PB;
+}

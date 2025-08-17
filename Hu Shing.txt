@@ -1,0 +1,209 @@
+const int MAX_N = 200010;
+namespace HuShing {
+
+	int N;
+	ll weights[MAX_N];
+	ll prefixProduct[MAX_N];
+
+	struct HArc {
+		int id, start, end, minIndex;
+		ll base, multiplier, numerator, denominator;
+
+		inline bool contains(HArc& other) const {
+			return start <= other.start && other.end <= end;
+		}
+		inline ll getSupport() const {
+			assert(denominator != 0);
+			return numerator / denominator;
+		}
+		bool operator<(const HArc& other) const {
+			return getSupport() < other.getSupport();
+		}
+		bool operator<=(const HArc& other) const {
+			return getSupport() <= other.getSupport();
+		}
+		bool operator==(const HArc& other) const {
+			return getSupport() == other.getSupport();
+		}
+	} arcs[MAX_N];
+
+	int arcCount;
+	int subtreeSize[MAX_N];
+	vector<int> children[MAX_N];
+	int pqCount, pqIndex[MAX_N];
+	priority_queue<HArc> pq[MAX_N];
+	vector<HArc> connections[MAX_N];
+
+	void createArc(int start, int end) {
+		assert(start <= end);
+		++arcCount;
+		arcs[arcCount].id = arcCount;
+		arcs[arcCount].start = start;
+		arcs[arcCount].end = end;
+		arcs[arcCount].minIndex = (weights[start] < weights[end]) ? start : end;
+		arcs[arcCount].multiplier = (ll)weights[start] * weights[end];
+		arcs[arcCount].base = prefixProduct[end] - prefixProduct[start] - arcs[arcCount].multiplier;
+	}
+
+	void buildTree(vector<pii>& pairs) {
+		vector<int> stack;
+		createArc(1, N + 1);
+		for (auto& pair : pairs) {
+			createArc(pair.first, pair.second);
+			while (!stack.empty() && arcs[arcCount].contains(arcs[stack.back()])) {
+				children[arcCount].push_back(stack.back());
+				stack.pop_back();
+			}
+			stack.push_back(arcCount);
+		}
+		while (!stack.empty()) {
+			children[1].push_back(stack.back());
+			stack.pop_back();
+		}
+	}
+
+	void oneSweep() {
+		vector<int> stack;
+		vector<pii> tempPairs, finalPairs;
+		for (int i = 1; i <= N; i++) {
+			while (stack.size() >= 2 && weights[stack.back()] > weights[i]) {
+				tempPairs.push_back({stack[stack.size() - 2], i});
+				stack.pop_back();
+			}
+			stack.push_back(i);
+		}
+		while (stack.size() >= 4) {
+			int prev = stack[stack.size() - 2];
+			tempPairs.push_back({1, prev});
+			stack.pop_back();
+		}
+		for (auto& pair : tempPairs) {
+			if (pair.first == 1 || pair.second == 1) continue;
+			finalPairs.push_back(pair);
+		}
+		buildTree(finalPairs);
+	}
+
+	void preprocess() {
+		int minIndex = min_element(weights + 1, weights + N + 1) - weights;
+		rotate(weights + 1, weights + minIndex, weights + N + 1);
+		weights[N + 1] = weights[1];
+		for (int i = 1; i <= N + 1; i++) {
+			prefixProduct[i] = (ll)weights[i] * weights[i - 1] + prefixProduct[i - 1];
+		}
+	}
+
+	ll getMinMultiplier(int node) {
+		if (node == 1) return (ll)weights[1] * weights[2] + (ll)weights[1] * weights[N];
+		HArc& cur = arcs[node];
+		if (cur.start == cur.minIndex) {
+			if (connections[cur.start].empty() || !cur.contains(connections[cur.start].back())) {
+				return (ll)weights[cur.start] * weights[cur.start + 1];
+			} else return connections[cur.start].back().multiplier;
+		} else {
+			if (connections[cur.end].empty() || !cur.contains(connections[cur.end].back())) {
+				return (ll)weights[cur.end] * weights[cur.end - 1];
+			} else return connections[cur.end].back().multiplier;
+		}
+	}
+
+	inline void addArc(int node, HArc& arc) {
+		pq[pqIndex[node]].ps(arc);
+		connections[arc.start].pb(arc);
+		connections[arc.end].pb(arc);
+	}
+
+	inline void removeArc(int node) {
+		const HArc& topArc = pq[pqIndex[node]].top();
+		connections[topArc.start].pop_back();
+		connections[topArc.end].pop_back();
+		pq[pqIndex[node]].pop();
+	}
+
+	void mergePQ(int node) {
+		int largestChild = -1;
+		for (auto& child : children[node])
+			if (largestChild == -1 || subtreeSize[largestChild] < subtreeSize[child])
+				largestChild = child;
+		pqIndex[node] = pqIndex[largestChild];
+		auto& curPQ = pq[pqIndex[node]];
+		for (auto& child : children[node]) {
+			if (child == largestChild) continue;
+			auto& childPQ = pq[pqIndex[child]];
+			while (!childPQ.empty()) {
+				curPQ.ps(childPQ.top());
+				childPQ.pop();
+			}
+		}
+	}
+
+	void dfs(int node) {
+		HArc& cur = arcs[node];
+		subtreeSize[node] = 1;
+		if (children[node].empty()) {
+			pqIndex[node] = ++pqCount;
+			cur.denominator = cur.base;
+			cur.numerator = (ll)weights[cur.minIndex] * (cur.denominator + cur.multiplier - getMinMultiplier(node));
+			addArc(node, cur);
+			return;
+		}
+		cur.denominator = cur.base;
+		for (auto& child : children[node]) {
+			dfs(child);
+			subtreeSize[node] += subtreeSize[child];
+			cur.denominator -= arcs[child].base;
+		}
+		cur.numerator = (ll)weights[cur.minIndex] * (cur.denominator + cur.multiplier - getMinMultiplier(node));
+		mergePQ(node);
+		auto& curPQ = pq[pqIndex[node]];
+		while (!curPQ.empty() && curPQ.top().getSupport() >= weights[cur.minIndex]) {
+			auto topArc = curPQ.top();
+			cur.denominator += topArc.denominator;
+			removeArc(node);
+			cur.numerator = (ll)weights[cur.minIndex] * (cur.denominator + cur.multiplier - getMinMultiplier(node));
+		}
+		while (!curPQ.empty() && cur <= curPQ.top()) {
+			auto topArc = curPQ.top();
+			cur.denominator += topArc.denominator;
+			removeArc(node);
+			cur.numerator += topArc.numerator;
+		}
+		addArc(node, cur);
+	}
+
+	ll compute() {
+		dfs(1);
+		ll result = 0;
+		auto& rootPQ = pq[pqIndex[1]];
+		while (!rootPQ.empty()) {
+			result += rootPQ.top().numerator;
+			rootPQ.pop();
+		}
+		return result;
+	}
+	ll solve(const vector<ll>& arr) {
+		if(arr.size()<2) return 0;
+		if(arr.size()==2) return arr[0]*arr[1];
+		N = arr.size();
+		for(int i=1; i<=N; i++) weights[i] = arr[i-1];
+		preprocess();
+		oneSweep();
+		return compute();
+	}
+}
+
+void _main() {
+
+	int N;
+	cin >> N;
+	vl A(N+1);
+	for (int i = 0; i<N; i++) {
+		cin >> A[i];
+		int K;
+		cin >> K;
+		if (i == N-1) {
+			A[i+1] = K;
+		}
+	}
+	cout << HuShing::solve(A);
+}

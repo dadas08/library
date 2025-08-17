@@ -1,0 +1,45 @@
+vi adj[10001];
+bool dan[10001];
+int vst[10001];
+int cnt = 0;
+
+int N, M;
+int DFS(int node, bool root) {
+	vst[node] = ++cnt; // 방문 순서
+	int ret = vst[node]; // 올라갈수 있는 가장 작은 차수의 정점
+	int ch = 0;
+	for (auto i : adj[node]) {
+		if (vst[i] != 0) {
+			ret = min(ret, vst[i]);
+			continue;
+		}
+		ch++;
+		int prev = DFS(i, false);
+		if (!root && prev >= vst[node])
+			dan[node] = true;
+		ret = min(ret, prev);
+	}
+	if (root && ch > 1) {
+		dan[node] = true;
+	}
+	return ret;
+}
+
+vi danTachi;
+
+void getDan() {
+	for (int i = 0; i<N; i++) {
+		dan[i] = false;
+		vst[i] = 0;
+	}
+	cnt = 0;
+	for (int i = 0; i<N; i++) {
+		if (!vst[i]) {
+			DFS(i, true);
+		}
+	}
+	for (int i = 0; i < N; i++) {
+		if (dan[i])
+			danTachi.push_back(i);
+	}
+}

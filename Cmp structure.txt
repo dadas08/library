@@ -1,0 +1,5 @@
+struct cmp {
+	bool operator()(int first, int second) {
+		
+	}
+};

@@ -1,0 +1,33 @@
+typedef vector<vector<ll>> Mat;
+ll MOD = 1000;
+
+Mat operator * (const Mat &a, const Mat &b) {
+	ll size = a.size();
+	Mat res(size, vector<ll>(size));
+	for (ll i = 0; i < size; i++) {
+		for (ll j = 0; j < size; j++) {
+			for (ll k = 0; k < size; k++) {
+				res[i][j] += a[i][k] * b[k][j];
+			}
+			res[i][j] %= MOD;
+		}
+	}
+	return res;
+}
+
+Mat matPow(Mat a, ll n) {
+	ll size = a.size();
+	Mat res(size, vector<ll>(size));
+	for (ll i = 0; i < size; i++) {
+		res[i][i] = 1;
+	}
+	while (n > 0) {
+		if (n % 2 == 1) {
+			res = res * a;
+		}
+		n /= 2;
+		a = a * a;
+	}
+	return res;
+
+}

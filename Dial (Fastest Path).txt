@@ -1,0 +1,32 @@
+constexpr ll maxC = 10;// 간선 최대 값
+
+ll dist[20001];
+vll adj[20001];
+
+// st : 시작노드
+void dial(ll N, ll st) {
+
+	// dial's algorithm
+	for (ll i = 1; i<=N; i++)dist[i] = -1;
+	vector<vector<ll>> Qs(maxC + 1);
+	dist[st] = 0;
+	Qs[0].push_back(st);
+	for (ll d = 0, mx = 0; d <= mx; d++) {
+		for (auto& Q = Qs[d % (maxC + 1)]; Q.size();) {
+			ll cur = Q.back();
+			Q.pop_back();
+			if (dist[cur] != d) continue;
+			for (const auto& [nxt, cost] : adj[cur]) {
+				if (dist[nxt] == -1 || dist[nxt] > d + cost) {
+					dist[nxt] = d + cost;
+					Qs[dist[nxt] % (maxC + 1)].push_back(nxt);
+					mx = max(mx, dist[nxt]);
+				}
+			}
+		}
+	}
+
+	// dist가 -1 => inf
+	// dist != -1 => dist
+	return;
+}

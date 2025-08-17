@@ -1,0 +1,70 @@
+void delete_array1D(double* X) {
+	delete[] X;
+}
+void delete_array2D(int Row, double** X) {
+	int i;
+	for (i = 0; i < Row; i++) {
+		delete[] X[i];
+	}
+	delete[] X;
+}
+double* dynamic_allocation_1D(int n) {
+	double* X = new double[n];
+	for (int i = 0; i < n; i++) {
+		X[i] = 0.0;
+	}
+	return X;
+	delete_array1D(X);
+}
+double** dynamic_Allocation_2D(int Row, int Col) {
+	int i, j;
+	double** X = new double* [Row];
+	for (i = 0; i < Row; i++) {
+		X[i] = new double[Col];
+		for (j = 0; j < Col; j++) {
+			X[i][j] = 0.0;
+		}
+	}
+	return X;
+	delete_array2D(Row, X);
+}
+
+vector<double> solve() {
+	int N = 0, M = 0;
+	double** A;
+	double* x;
+	double temp = 0.0;
+
+	cin >> N;
+	M = N + 1;
+	A = dynamic_Allocation_2D(N, M);
+	x = dynamic_allocation_1D(N);
+
+	for (int i = 0; i < N; i++) {
+		for (int j = 0; j < M; j++) {
+			cin >> A[i][j];
+		}
+	}
+
+	for (int i = 0; i < N; i++) {
+		for (int j = 1 + i; j < N; j++) {
+			temp = A[j][i];
+			for (int k = i; k < M; k++) {
+				A[j][k] = A[j][k] - ((temp) / (A[i][i])) * A[i][k];
+			}
+		}
+	}
+
+	int p = N;
+	int q = 0;
+
+	for (int p = N - 1; p >= 0; p--) {
+		x[p] = A[p][N] / A[p][p];
+		for (q = p - 1; q >= 0; q--) {
+			A[q][N] = A[q][N] - A[q][p] * x[p];
+		}
+	}
+	vector<double> ANS;
+	for (int i = 0;i<N;i++)ANS.pb(x[i]);
+	return ANS;
+}

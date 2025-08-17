@@ -1,0 +1,52 @@
+struct P {
+	ll i;
+	ll x, y;
+};
+
+int CCW(P p1, P p2, P p3) {
+	ll res = (p1.x*p2.y + p2.x*p3.y + p3.x*p1.y) - \
+	         (p2.x*p1.y + p3.x*p2.y + p1.x*p3.y);
+	if(res > 0) return 1;   //반시계
+	else if(res < 0) return -1;     //시계
+	else return 0;
+}
+P mi = {-1, 99999, 99999};
+bool cmp(P a, P b) {
+	int c = CCW(mi,a,b);
+	if(c==0) return abs(a.x-mi.x)+abs(a.y-mi.y)<abs(b.x-mi.x)+abs(b.y-mi.y);
+	if(c>0) return 1;
+	return 0;
+}
+
+P points[200001];
+
+
+void findSimplePolygon() {
+	int N;
+	cin >> N;
+	int idx = 0;
+	mi = {-1, 99999, 99999};
+	for(int i=0; i<N; i++) {
+		cin >> points[i].x;
+		cin >> points[i].y;
+		points[i].i=i;
+		// 가장 아래 왼쪽의 원소를 찾음
+		if(mi.y>points[i].y||(mi.y==points[i].y&&mi.x>points[i].x)) {
+			mi= {i,points[i].x,points[i].y};
+			idx=i;
+		}
+	}
+
+	swap(points[0],points[idx]);
+	sort(points+1,points+N,cmp);
+
+	int at;
+	for(at=N-2; at>0; at--) if(CCW(points[0],points[at],points[N-1])!=0) break;
+	at++;
+	for(int i=at; i<(N+at+1)/2; i++) swap(points[i],points[N-i+at-1]);
+//	for (ll i = 0; i<N; i++)cout << points[i].i << " ";
+//	cout << endl;
+
+//  point가 단순다각형을 이루는 순서대로 정렬됨 
+	return;
+}

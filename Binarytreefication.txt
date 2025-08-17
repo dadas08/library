@@ -1,0 +1,29 @@
+const ll MAXN = 200001;
+ll _N, _pv;// _pv : 새 이진트리 인덱스. 최종 _pv가 새로운 정점 수가 됨
+vll adj2[MAXN+1];// 여기에 넣으면
+vll adj[2*MAXN+1];// 여기로 뱉어줌
+// 기존 인덱스는 그대로 감
+
+// v : 기존 트리에서 인덱스
+// real : 새 트리에서 인덱스
+// p : 기존 트리에서 par여야 했던 것
+// 인덱스 : ㅁㄹ
+// 해석 못하겠다 ㅅㅂ
+void make_binary(ll v = 1, ll real = 1, ll p = -1, ll idx = 0) {
+	for (ll x = idx; x < adj2[v].size(); x++) {
+		auto i = adj2[v][x];
+		if (i.f == p) continue;
+		if (adj[real].empty() || x+1 == adj2[v].size() || x+2 == adj2[v].size() && adj2[v][x+1].f == p) {
+			adj[real].pb(i);
+			make_binary(i.f, i.f, v);
+			adj[i.f].emplace_back(real, i.s);
+			continue;
+		}
+		ll nxt = ++_pv + _N;
+		adj[real].emplace_back(nxt, 0);
+		make_binary(v, _pv + _N, p, x);
+		adj[nxt].emplace_back(real, 0);
+		break;
+	}
+	return;
+}

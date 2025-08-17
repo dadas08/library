@@ -1,0 +1,95 @@
+#define MAXN 1000010
+int N, M, Q, cnt;
+vector<int> adj[MAXN];
+int top[MAXN], pa[MAXN], weight[MAXN], idx[MAXN];
+pair< pair<int, int>, int> Edge[MAXN];
+int tree[800000];
+
+int update(int node, int start, int end, int target, ll value) {
+	if (target < start || end < target) return tree[node];
+	if (start == end) return tree[node] = value;
+	int mid = (start+end)/2;
+	return tree[node] = max(update(node*2, start , mid , target, value) , update(node*2+1,mid+1,end, target, value));
+}
+
+int get(int node, int start, int end, int left, int right) {
+	if (right < start || end < left) return 0;
+	if (left <= start && end <= right) return tree[node];
+	int mid = (start+end)/2;
+	return max(get(node*2, start , mid , left, right) , get(node*2+1,mid+1,end, left, right));
+}
+
+
+int DFS(int node) {
+	weight[node] = 1;
+	for (auto& i : adj[node]) {
+		if (pa[node] ^ i) {
+			pa[i] = node;
+			weight[node] += DFS(i);
+			int& com = adj[node][0];
+			if (com == pa[node] || weight[com] < weight[i])
+				swap(com, i);
+		}
+	}
+	return weight[node];
+}
+
+void HLD(int node) {
+	idx[node] = cnt++;
+	for (auto i : adj[node]) {
+		if (i ^ pa[node]) {
+			top[i] = i == adj[node][0] ? top[node] : i;
+			HLD(i);
+		}
+	}
+}
+
+void initHLD() {
+	for (int i = 1; i < N; ++i) {
+		if (pa[Edge[i].f.s] == Edge[i].f.f)
+			swap(Edge[i].f.s, Edge[i].f.f);
+		update(1, 1, N, idx[Edge[i].f.f], Edge[i].s);
+	}
+}
+
+void updateHLD(int i, int cost) {
+	update(1, 1, N, idx[i], cost);
+}
+
+int getHLD(int l, int r) {
+	return get(1, 1, N, l, r);
+}
+
+int query(int A, int B) {
+	int res = 0;
+	while (top[A] != top[B]) {
+		if (weight[top[A]] < weight[top[B]])
+			swap(A, B);
+		res = max(res, getHLD(idx[top[B]], idx[B]));
+		B = pa[top[B]];
+	}
+	if (idx[A] > idx[B])
+		swap(A, B);
+	res = max(res, getHLD(idx[A] + 1, idx[B]));
+	return res;
+}
+
+void setting() {
+	cin >> N;
+	memset(tree, 0, sizeof(tree));
+
+	for (int i = 1; i < N; ++i) {
+		cin >> Edge[i].f.f >> Edge[i].f.s >> Edge[i].s;
+		Edge[i].f.f--;
+		Edge[i].f.s--;
+		adj[Edge[i].f.f].emplace_back(Edge[i].f.s);
+		adj[Edge[i].f.s].emplace_back(Edge[i].f.f);
+	}
+	DFS(0);
+	HLD(0);
+	initHLD();
+}
+
+//updateHLD(Edge[B].f.f, C); //(update)
+// query(B, C) // query
+// cnt = 1로 바꿔주고 top[1]=1로 바꿔주면 인덱스 1부터 시작해도 됨 

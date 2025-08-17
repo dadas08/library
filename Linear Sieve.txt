@@ -1,0 +1,19 @@
+vector<ll> linear_sieve(ll n) {
+	vector<bool> sieve(n+1);
+	vector<ll> primes(n+1);
+	ll primecount = 0;
+
+	for (ll i = 2; i <= n; i++) {
+		if (!sieve[i]) primes[primecount++] = i;
+
+		for (ll a = 0; a < primecount; a++) {
+			ll p = primes[a];
+			if (i*p >= n+1) break;
+
+			sieve[i*p] = true;
+			if (i % p == 0) break;
+		}
+	}
+	primes.resize(primecount);
+	return primes;
+}

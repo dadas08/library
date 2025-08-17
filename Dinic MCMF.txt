@@ -1,0 +1,88 @@
+typedef pair<int, int> p;
+const int SZ = 2010;
+struct MCMF {
+	int s, t; //source, sink
+	struct Edge {
+		int v, c, d, dual;
+	};
+	vector<Edge> g[SZ];
+	void addEdge(int s, int e, int c, int d) {
+		g[s].push_back({e, c, d, (int)g[e].size()});
+		g[e].push_back({s, 0, -d, (int)g[s].size()-1});
+	}
+
+	int dst[SZ], inq[SZ];
+	bool spfa() {
+		memset(dst, 0x3f, sizeof dst);
+		memset(inq, 0, sizeof inq);
+		queue<int> q;
+		q.push(s);
+		inq[s] = 1;
+		dst[s] = 0;
+		while(q.size()) {
+			int now = q.front();
+			q.pop();
+			inq[now] = 0;
+			for(auto i : g[now]) {
+				if(i.c && dst[i.v] > dst[now] + i.d) {
+					dst[i.v] = dst[now] + i.d;
+					if(!inq[i.v]) inq[i.v] = 1, q.push(i.v);
+				}
+			}
+		}
+		return dst[t] < 1e9;
+	}
+
+	int chk[SZ], work[SZ];
+
+	int dfs(int now, int fl) {
+		chk[now] = 1;
+		if(now == t) return fl;
+		for(; work[now] < g[now].size(); work[now]++) {
+			auto &i = g[now][work[now]];
+			if(!chk[i.v] && dst[i.v] == dst[now] + i.d && i.c) {
+				int ret = dfs(i.v, min(fl, i.c));
+				if(ret) {
+					i.c -= ret;
+					g[i.v][i.dual].c += ret;
+					return ret;
+				}
+			}
+		}
+		return 0;
+	}
+	p run(int _s, int _t) { //{cost, flow}
+		s = _s, t = _t;
+		int cst = 0, fl = 0;
+		while(spfa()) {
+			memset(chk, 0, sizeof chk);
+			memset(work, 0, sizeof work);
+			int now = 0;
+			while(now = dfs(s, 1e9)) {
+				cst += dst[t] * now;
+				fl += now;
+				memset(chk, 0, sizeof chk);
+			}
+		}
+		return p(cst, fl);
+	}
+} mcmf;
+
+//int main() {
+//	int n, m;
+//	cin >> n >> m;
+//	for(int i=1; i<=n; i++) {
+//		int cnt;
+//		cin >> cnt;
+//		while(cnt--) {
+//			int a, b;
+//			cin >> a >> b;
+//			mcmf.addEdge(i, a+400, 1, b);
+//		}
+//	}
+//	const int s = 881, t = 882;
+//	for(int i=1; i<=n; i++) mcmf.addEdge(s, i, 1, 0);
+//	for(int j=1; j<=m; j++) mcmf.addEdge(j+400, t, 1, 0);
+//	auto now = mcmf.run(s, t);
+//	cout << now.y << "\n" << now.x;
+//}

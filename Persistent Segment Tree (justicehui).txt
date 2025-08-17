@@ -1,0 +1,51 @@
+const ll MAXN = 500001;
+
+struct Node {
+	Node *l, *r;
+	ll v;
+	Node() {
+		l = r = NULL;
+		v = 0;
+	}
+};
+
+Node *root[MAXN+1];
+ll arr[MAXN+1];
+
+void build(Node *node, int s, int e) {
+	if (s == e) {
+		node->v = arr[s];
+		return;
+	}
+	int m = s + e >> 1;
+	node->l = new Node();
+	node->r = new Node();
+	build(node->l, s, m);
+	build(node->r, m+1, e);
+	node->v = node->l->v + node->r->v;
+}
+
+void add(Node *prv, Node *now, int s, int e, int x, int v) {
+	if(s == e) {
+		now->v = v;
+		return;
+	}
+	int m = s + e >> 1;
+	if(x <= m) {
+		now->l = new Node();
+		now->r = prv->r;
+		add(prv->l, now->l, s, m, x, v);
+	} else {
+		now->l = prv->l;
+		now->r = new Node();
+		add(prv->r, now->r, m+1, e, x, v);
+	}
+	now->v = now->l->v + now->r->v;
+}
+
+ll query(Node *node, int s, int e, int l, int r) {
+	if(r < s || e < l) return 0;
+	if(l <= s && e <= r) return node->v;
+	int m = s + e >> 1;
+	return query(node->l, s, m, l, r) + query(node->r, m+1, e, l, r);
+}

@@ -1,0 +1,91 @@
+int N;
+inline int bmod(int x, int y) {
+	return (x+y)%y;
+}
+// O(V+E) (최적)
+vvi reverse_edges(vvi &adj) {
+	vvi adj_rev;
+	adj_rev.resize(adj.size());
+	for (int i=0; i<adj.size(); i++) {
+		int u = i;
+		for (int j=0; j<adj[i].size(); j++) {
+			int v = adj[i][j];
+			adj_rev[v].push_back(u);
+		}
+	}
+	return adj_rev;
+}
+void DFS(vvi &adj, int u, vi &visited, vi &node_stack) {
+	visited[u] = 1;
+	for (int i=0; i<adj[u].size(); i++) {
+		int v = adj[u][i];
+		if (visited[v] == 0) DFS(adj, v, visited, node_stack);
+	}
+	node_stack.push_back(u);
+}
+vvi find_SCC(vvi &adj, vvi &adj_rev) {
+	vi vis_fw;
+	vi nd_st;
+	vis_fw.resize(adj.size(), 0);
+	for (int i=0; i<adj.size(); i++) {
+		if (vis_fw[i] == 0) DFS(adj, i, vis_fw, nd_st);
+	}
+	vi vis_bw;
+	vvi sccs;
+	vis_bw.resize(adj_rev.size(), 0);
+	for (int i=0; i<adj_rev.size(); i++) {
+		int u = nd_st.back();
+		nd_st.pop_back();
+		if (vis_bw[u] == 0) {
+			vi scc;
+			DFS(adj_rev, u, vis_bw, scc);
+			sccs.push_back(scc);
+		}
+	}
+	return sccs;
+}
+
+void build_graph(vector<pii> &P, vvi &adj) {
+	int k = P.size();
+	int n = N;
+	adj.resize(2*n+1);
+	vi perm;
+	perm.pb(0);
+	for (int i=1; i<n+1; i++) perm.pb(n-1+i);
+	perm.pb(0);
+	for (int i=n; i>0;   i--) perm.pb(n-i);
+	int m = perm.size();
+	for (int j=0; j<k;   j++) {
+		int u = P[j].first, v = P[j].second;
+		adj[perm[bmod(-u, m)]].pb(perm[bmod(v, m)]);
+		adj[perm[bmod(-v, m)]].pb(perm[bmod(u, m)]);
+	}
+}
+
+// OR 2개씩 쳐박고 돌리면 됨 
+vi solve(vector<pii> &P) {
+	vvi adj, adj_rev;
+	int n = N;
+	build_graph(P, adj);
+	adj_rev = reverse_edges(adj);
+	vvi sccs = find_SCC(adj, adj_rev);
+	vi sccID;
+	sccID.resize(2*n+1);
+	int m = sccID.size();
+	for (int h=0; h<sccs.size(); h++) {
+		for (int i=0; i<sccs[h].size(); i++) {
+			int c = sccs[h][i];
+			if (n <= c) c -= n-1;
+			else c -= n;
+			sccID[bmod(c, m)] = h;
+		}
+	}
+	vi ans;
+	for (int i=1; i<n+1; i++) {
+		if (sccID[i] == sccID[m-i]) return ans;
+	}
+	ans.pb(0);
+	for (int i=1; i<n+1; i++) ans.pb((sccID[i] > sccID[m-i]));
+	return ans;
+}
+// 공집합이 반환되면 false인거임 

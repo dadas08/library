@@ -1,0 +1,31 @@
+struct node {
+	ll value = 0;
+	node *l = 0, *r = 0;
+};
+
+struct dynamic_seg_tree {
+	node *root = new node();
+	void update(node *n, ll start, ll end, ll target, ll val) {
+		if (target < start || target > end) return;
+		if (start == end) {
+			n->value = val;
+			return;
+		}
+		ll mid = (start+end)/2;
+		if (target <= mid) {
+			if (!n->l) n->l = new node();
+			update(n->l, start, mid, target, val);
+		} else {
+			if (!n->r) n->r = new node();
+			update(n->r, mid + 1, end, target, val);
+		}
+		n->value = ((n->l ? n->l->value : 0) + (n->r ? n->r->value : 0));
+	}
+
+	ll get(node *n, ll start, ll end, ll left, ll right) {
+		if (!n || end < left || start > right) return 0;
+		if (start >= left && end <= right) return n->value;
+		ll mid = (start+end)/2;
+		return (get(n->l, start, mid, left, right) + get(n->r, mid + 1, end, left, right));
+	}
+};

@@ -1,0 +1,42 @@
+vll adj[1000001];
+// to : cost 姿 pair
+ll dist[1000001];
+
+int N, M;
+
+void input() {
+	cin >> N >> M;
+	
+	for (int i = 0;i<M;i++) {
+		ll a, b, c;
+		cin >> a >> b >> c;
+		adj[a].pb({b,c});
+		adj[b].pb({a,c});
+	}
+	return;
+}
+
+void dijkstra(int node, int N) {
+
+	for(int i=1; i<= N; i++) dist[i] = lINF;
+
+	priority_queue<pll,vll,greater<pll>> pq;
+	// cost : node 형식 
+	pq.ps(make_pair(0, node));
+	dist[node] = 0;
+
+	while(!pq.empty()) {
+		ll cost = pq.top().f;
+		int at = pq.top().s;
+		pq.pop();
+		if (dist[at] < cost) continue;
+		for(auto i : adj[at]) {
+			int to = i.f;
+			ll cost2 = i.s;
+			if(cost + cost2 < dist[to]) {
+				dist[to] = cost + cost2;
+				pq.ps({cost + cost2,to });
+			}
+		}
+	}
+}

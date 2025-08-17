@@ -1,0 +1,128 @@
+const ll MAXN = 100; // 최대 100명임 ㅇㅇ
+const ll MAX_COLOR = 100;
+
+ll to[MAXN + 1][MAX_COLOR + 1]; // i번 노드에서, j번 색으로 따라가기
+ll col[MAXN + 1][MAXN + 1];
+bool vst[MAXN + 1];
+
+bool isFree(ll node, ll i)
+{
+	return (to[node][i] == 0);
+}
+
+ll find_free(ll node)
+{
+	for (ll i = 1; i <= MAX_COLOR; i++)
+		if (isFree(node, i))
+			return i;
+	assert(false);
+}
+
+// i - j 사이를 c로 바꿈
+void change_color(ll i, ll j, ll c)
+{
+	ll gizon = col[i][j];// 기존 색
+
+	if (to[i][gizon] == j) to[i][gizon] = 0;
+	if (to[j][gizon] == i) to[j][gizon] = 0;
+
+	col[i][j] = c;
+	col[j][i] = c;
+
+	to[i][c] = j;
+	to[j][c] = i;
+}
+
+void rotating_fan(ll node, vl F, ll d)
+{
+	
+	ll X = F.size();
+
+	vl col_lst;
+	for (ll i = 0; i < X; i++) {
+		col_lst.pb(col[node][F[i]]);
+	}
+	
+	assert(col_lst[0] == 0);
+
+	change_color(node, F[X - 1], d);
+	for (ll i = X-1; i >= 1; i--)
+	{
+		change_color(node, F[i - 1], col_lst[i]);
+	}
+}
+
+void zungbok(vl lst) {
+	sort(all(lst));
+	ll M = lst.size();
+	rep(i,0,M-2) assert(lst[i] != lst[i+1]);
+}
+
+ll N;
+
+void invert_cd_path(ll start, ll c, ll d)
+{
+	// d로 시작함 ㅇㅇ (c는 차피 없음)
+	vl lst;
+	lst.pb(start);
+	while (to[lst.back()][(lst.size() % 2 ? d : c)] != 0)
+	{
+		ll t = to[lst.back()][(lst.size() % 2 ? d : c)];
+		lst.pb(t);
+	}
+
+	if (c == d) assert(lst.size() == 1);
+
+	ll M = lst.size();
+	for (ll i = 0; i < M - 1; i++)
+	{
+		change_color(lst[i], lst[i+1], (i % 2 ? d : c));
+	}
+	return;
+}
+
+void addEdge(ll X, ll v)
+{
+	vl F; // 맥시멀 팬 찾기
+	F.pb(v);
+	rep(i, 0, N) vst[i] = false;
+	
+	while (true)
+	{
+		bool FIND = false;
+		for (ll i = 1; i <= MAX_COLOR; i++)
+		{
+			// 색 i로 비벼보기
+			ll t = to[X][i];
+
+			if ((!isFree(F.back(), i)) || t == 0 || vst[t])
+				continue;
+			FIND = true;
+
+			F.pb(t);
+			vst[t] = true;
+			break;
+		}
+		if (!FIND)
+			break;
+	}
+
+	// F : maximal FAN
+
+	ll c = find_free(X);
+	ll d = find_free(F.back());
+
+	invert_cd_path(X, c, d);
+
+	vl F2;
+	for (auto i : F) {
+		F2.pb(i);
+		if (isFree(i, d)) break;
+	}
+
+	rotating_fan(X, F2, d);
+
+	return;
+}
+
+// 아마 내코드 O(N^2 M) 임

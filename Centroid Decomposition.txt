@@ -1,0 +1,39 @@
+ll sz[201010]; // 서브 트리의 크기
+vl adj[201010]; // 인접 리스트
+bool vst[201010];// 센트로이드로 썼는가 여부
+ll getSize(int node, int par) { // 서브 트리의 크기를 구하는 DFS
+	sz[node] = 1;
+	for(auto i : adj[node]) if(i != par && (!vst[i]))sz[node] += getSize(i, node);
+	return sz[node];
+}
+
+int getCent(int node, int par, int N) { // 센트로이드를 찾는 DFS // 시작노드 : 부모 : 총정점수
+	for(auto i : adj[node]) if((!vst[i]) && i != par && sz[i]*2 > N) return getCent(i, node, N);
+	return node;
+}
+
+//map<ll, ll> mp[201010];// 각 노드가 센트일때 그 부분트리에서 최소거리
+//queue<pll> q;// dep : dist
+//
+//pll getRES(ll node, ll par, ll dep ,ll dist) {
+//	sz[node] = 1;
+//	ll MIN = lINF;
+//	if (mp[K-dist]) MIN = min(MIN, mp[K-dist]+dep);
+//	q.ps({dep, dist});
+//	for (auto [i,cost] : adj[node]) {
+//		if (i==par || vst[i])continue;
+//		auto [res, siz] = getRES(i, node, dep+1, dist+cost);
+//		sz[node] += siz;
+//		MIN = min(MIN, res);
+//	}
+//	return {MIN, sz[node]};
+//}
+//
+//ll DnC(ll node) {
+//	getSize(node, -1);
+//	ll size = sz[node];
+//	ll RES = lINF;
+//	int cent = getCent(node, -1, size);
+//	vst[cent] = true;
+//	return;
+//}

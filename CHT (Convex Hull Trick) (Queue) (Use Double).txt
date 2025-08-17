@@ -1,0 +1,49 @@
+struct Line {
+	ll a = 0;
+	ll b = 0;
+	// ax+b 꼴
+	double x = -1e10; // 바로 전놈과의 교점
+};
+
+struct CHT {
+	//교점구하기
+	double getI(Line x, Line y) {
+		double a, b, c, d;
+		a = x.a;
+		b = x.b;
+		c = y.a;
+		d = y.b;
+		return (double)(d-b)/(a-c);
+	}
+	vector<Line> lines;
+	void push(Line ln) {
+		if (lines.empty()) {
+			lines.pb(ln);
+		} else {
+			while (!lines.empty()) {
+				if (getI(lines.back(), ln) <= lines.back().x) {
+					lines.pop_back();
+				} else break;
+			}
+			ln.x = getI(lines.back(), ln);
+			lines.pb(ln);
+		}
+	}
+
+	ll get(ll at) {
+		ll left = 0;
+		ll right = lines.size()-1;
+		ll can = right;
+
+		while (left <= right) {
+			ll mid = (left+right)/2;
+			if (lines[mid].x >= at) {
+				right = mid-1;
+			} else {
+				left = mid+1;
+				can = mid;
+			}
+		}
+		return lines[can].b+lines[can].a*at;
+	}
+};

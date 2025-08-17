@@ -1,0 +1,18 @@
+struct fen2 {
+	ll arr[5002][5002], sz = 5001;
+	void edit(int x, int y, ll v) {
+		for(int i = x; i <= sz; i += i & -i)
+			for(int j = y; j <= sz; j+= j & -j)
+				arr[i][j] += v;
+	}
+	ll query(int x, int y) {
+		ll res = 0;
+		for(int i = x; i; i -= i & -i)
+			for(int j = y; j; j -= j & -j)
+				res += arr[i][j];
+		return res;
+	}
+	ll query(int l1, int r1, int l2, int r2) {
+		return query(l2, r2) - query(l1 - 1, r2) - query(l2, r1 - 1) + query(l1 - 1, r1 - 1);
+	}
+} tree;

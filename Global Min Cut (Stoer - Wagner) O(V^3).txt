@@ -1,0 +1,37 @@
+ll getMinCut(vvl &adj) {
+	ll n = adj.size();
+	vector<ll> used(n);
+	ll ret = lINF;
+	for (ll ph=n-1; ph>=0; --ph) {
+		vector<ll> w = adj[0], added = used;
+		ll prev, k = 0;
+		for (ll i=0; i<ph; ++i) {
+			prev = k;
+			k = -1;
+			for (ll j = 1; j < n; j++) {
+				if (!added[j] && (k == -1 || w[j] > w[k])) k = j;
+			}
+			if (i+1 == ph) break;
+			for (ll j = 0; j < n; j++) w[j] += adj[k][j];
+			added[k] = 1;
+		}
+		for (ll i=0; i<n; ++i) adj[i][prev] = (adj[prev][i] += adj[k][i]);
+		used[k] = 1;
+		ret = min(ret, w[k]);
+	}
+	return ret;
+}
+
+//void solve() {
+//	int N, M;
+//	cin >> N >> M;
+//	// init();
+//	vvl adj(N, vl(N, 0));
+//	for (ll i=0; i<M; ++i) {
+//		ll a, b, w;
+//		cin >> a >> b >> w;
+//		adj[a-1][b-1] = adj[b-1][a-1] = w;
+//	}
+//	ll ret = getMinCut(adj);
+//	cout << ret << endl;
+//}

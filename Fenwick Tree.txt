@@ -1,0 +1,46 @@
+struct unitEX {
+	ll a=0, b=0;
+
+	unitEX operator+(unitEX X) {
+		return {a+X.a, b+X.b};
+	}
+
+	unitEX operator-(unitEX X) {
+		return {a-X.a, b-X.b};
+	}
+
+	void operator+=(unitEX X) {
+		a += X.a;
+		b += X.b;
+	}
+};
+const unitEX RANGE_OUT = {0, 0};
+
+#define unit unitEX
+
+struct fenwick {
+	int N = 1000000;
+	vector<unit> tree;
+	
+	fenwick(ll N):N(N){
+		tree.resize(N+2);
+	}
+
+	inline void update(int i, unit x) {
+		while(i<=N) tree[i]+=x, i+=i&-i;
+	}
+
+	inline unit get(int i) {
+		unit ans = RANGE_OUT;
+		while(i) ans+=tree[i], i-=i&-i;
+		return ans;
+	}
+
+	inline unit get(int l, int r) {
+		l = max(l, 1);
+		if (l > r) return RANGE_OUT;
+		if(l>N) return RANGE_OUT;
+		if(r>N) r = N;
+		return get(r)-get(l-1);
+	}
+};

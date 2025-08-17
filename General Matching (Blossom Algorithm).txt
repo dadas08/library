@@ -1,0 +1,120 @@
+// Blossom Algorithm
+// https://infossm.github.io/blog/2020/04/18/Blossom/ 글을 참고했습니다.
+
+const ll MAX = 600;
+ll match[MAX+1];
+ll par[MAX+1];
+ll group[MAX+1];
+ll col[MAX+1];
+bool vst[MAX+1];
+bool vst2[MAX+1];
+vl adj[MAX+1];
+
+ll go_up(ll root, ll a, ll b) {
+	memset(vst2, 0, sf(vst2));
+	while(a != root) {
+		vst2[a] = 1;
+		a = group[par[match[a]]];// 타고 올라감
+	}
+	while(b != root) {
+		if(vst2[b]) return b;// 중간에 만나버림
+		b = group[par[match[b]]];// 타고 올라감
+	}
+	return root;
+}
+
+// group이 idx가 되도록 합침
+void merge(ll idx, ll a, ll b) {
+	while(group[a] != idx) {
+		ll toB = match[a];
+		ll toA = par[toB];
+		if(!vst[toB]) vst[toB] = true;
+
+		par[a] = b;
+		group[a] = group[toB] = idx;
+		a = toA;
+		b = toB;
+	}
+}
+
+// 경로 뒤집기
+void flip_argument(ll root, ll at) {
+	while(par[at] != root) {
+		ll p = par[at];
+		ll aite = match[p];
+		// 매칭을 바꿈
+		match[at] = p;
+		match[p] = at;
+		match[aite] = 0;
+		at = aite;
+	}
+	match[at] = root;
+	match[root] = at;
+	return;
+}
+
+// argumenting path를 찾기
+ll find_argument(ll start, ll N) {
+	rep(i,1,N) par[i] = 0;
+	rep(i,1,N) col[i] = -1;
+	rep(i,1,N) vst[i] = false;
+	rep(i,1,N) group[i] = i;
+
+	queue<ll> q;
+	q.ps(start);
+	col[start] = 0;
+	vst[start] = true;
+
+	while(!q.empty()) {
+		ll at = q.front();
+		q.pop();
+		for(auto i : adj[at]) {
+			if(col[i] == -1) {
+				par[i] = at;
+				col[i] = 1;
+
+				if(!match[i]) {
+					// 이미 매치가 안되면 -> argumenting path를 찾음
+					flip_argument(start, i);// start -> v 를 뒤집음 -> 1 증가함
+					return 1;
+				}
+
+				col[match[i]] = 0;
+				vst[match[i]] = 1;
+
+				q.ps(match[i]);
+
+			} else if (col[i]==0 && group[at] != group[i]) {
+				// 합쳐야 함 
+				ll idx = go_up(group[start], group[at], group[i]);
+				merge(idx, at, i);
+				merge(idx, i, at);
+				rep(j,1,N) {
+					if(vst[j] && col[j]) {
+						col[j] = 0;
+						q.ps(j);
+					}
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+ll get_maximum_match(ll N) {
+	ll RES = 0;
+	rep(i, 1, N) match[i] = 0;
+	rep(i,1,N) {
+		if(!match[i]) {
+			// exposed vertex 이므로
+			RES += find_argument(i, N);
+		}
+	}
+	return RES;
+}
+
+void init(ll N) {
+	rep(i,1,N) adj[i].clear();
+	rep(i,1,N) match[i] = par[i] = group[i] = col[i] = vst[i] = 0;
+	return;
+}

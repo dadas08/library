@@ -1,0 +1,155 @@
+// idx헷갈리지 말 것
+const int MAXN = 100001;
+int N, cnt = 1;
+vector<int> adj[MAXN];
+int top[MAXN], pa[MAXN], weight[MAXN], idx[MAXN];
+ll A[MAXN];
+
+ll tree[MAXN * 4];
+ll lazy[MAXN * 4];
+
+ll init(ll A[], int node, int start, int end) {
+	if(start == end) return tree[node] = A[start];
+	int mid = (start + end) / 2;
+	return tree[node] = init(A, node*2, start, mid) + init(A, node*2+1, mid+1, end);
+}
+
+void update_lazy(int node, int start, int end) {
+	if(lazy[node]) {
+		tree[node] += (lazy[node] * (end - start +1));
+		if(start != end) {
+			lazy[node*2] += lazy[node];
+			lazy[node*2+1] += lazy[node];
+		}
+		lazy[node] = 0;
+	}
+}
+
+ll get(int node, int start, int end, int left, int right) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return 0;
+	if(left <= start && end <= right) return tree[node];
+	int mid = (start + end) / 2;
+	return get(node*2, start, mid, left, right) + get(node*2+1, mid+1, end, left, right);
+}
+
+void update(int node, int start, int end, int left, int right, ll diff) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return;
+	if(left <= start && end <= right) {
+		tree[node] += (diff * (end - start + 1));
+		if(start != end) {
+			lazy[node*2] += diff;
+			lazy[node*2+1] += diff;
+		}
+		return;
+	}
+
+	int mid = (start + end) / 2;
+	update(node*2, start, mid, left, right, diff);
+	update(node*2+1, mid+1, end, left, right, diff);
+	tree[node] = tree[node*2] + tree[node*2+1];
+}
+
+int DFS(int node) {
+	weight[node] = 1;
+	for (auto& i : adj[node]) {
+		if (pa[node] ^ i) {
+			pa[i] = node;
+			weight[node] += DFS(i);
+			int& com = adj[node][0];
+			if (com == pa[node] || weight[com] < weight[i])
+				swap(com, i);
+		}
+	}
+	return weight[node];
+}
+
+void HLD(int node) {
+	idx[node] = cnt++;
+	for (auto i : adj[node]) {
+		if (i ^ pa[node]) {
+			top[i] = i == adj[node][0] ? top[node] : i;
+			HLD(i);
+		}
+	}
+}
+
+void initHLD() {
+	for (int i = 1; i<=N; i++) {
+		update(1, 1, N, idx[i], idx[i], A[i]);
+	}
+}
+
+ll getHLD(int l, int r) {
+	return get(1, 1, N, l, r);
+}
+
+void updateHLD(int A, int B, ll w) {
+	while (top[A] != top[B]) {
+		if (weight[top[A]] < weight[top[B]])
+			swap(A, B);
+		update(1, 1, N, idx[top[B]], idx[B], w);
+		B = pa[top[B]];
+	}
+	if (idx[A] > idx[B])
+		swap(A, B);
+	update(1, 1, N, idx[A], idx[B], w);
+}
+
+ll query(int A, int B) {
+	ll res = 0;
+	while (top[A] != top[B]) {
+		if (weight[top[A]] < weight[top[B]])
+			swap(A, B);
+		res += getHLD(idx[top[B]], idx[B]);
+		B = pa[top[B]];
+	}
+	if (idx[A] > idx[B])
+		swap(A, B);
+	res += getHLD(idx[A], idx[B]);
+	return res;
+}
+
+// 노드 번호는 0부터 하지메
+// 간선 연결해주고 아래꺼 해주면 끝
+//DFS(0);
+//HLD(0);
+//initHLD();
+
+//void setting() {
+//	cin >> N;
+//	for (ll i = 1; i<N; i++)	{
+//		ll A, B;
+//		cin >> A>> B;
+//		A--;
+//		B--;
+//		adj[A].pb(B);
+//		adj[B].pb(A);
+//	}
+//
+//	DFS(0);
+//	HLD(0);
+//	initHLD();
+//
+//	ll Q;
+//	cin >> Q;
+//
+//	while (Q--) {
+//		ll i;
+//		cin >> i;
+//		if (i== 1) {
+//			ll A, B, W;
+//			cin >>A>>B>>W;
+//			A--;
+//			B--;
+//			updateHLD(A, B, W);
+//		} else {
+//			ll A, B;
+//			cin >>A >>B;
+//			A--;
+//			B--;
+//			cout << query(A, B) << endl;
+//		}
+//	}
+//}

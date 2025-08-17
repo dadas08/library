@@ -1,0 +1,6 @@
+// 1~n까지에서 i가 나타나는 개수
+int frq(int n, int i) {
+    int j, r = 0;
+    for (j = 1; j <= n; j *= 10) if (n / j / 10 >= !i) r += (n / 10 / j - !i) * j + (n / j % 10 > i ? j : n / j % 10 == i ? n % j + 1 : 0);
+    return r;
+}

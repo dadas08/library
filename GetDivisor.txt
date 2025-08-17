@@ -1,0 +1,11 @@
+vl getDivisor(ll N) {
+	vl divisor;
+    for (long i = 2; i <= sqrt(N); i++) {
+        if (N % i == 0) {
+            divisor.pb(i);
+            divisor.pb(N / i);
+        }
+    }
+    divisor.pb(N);
+    return divisor;
+}

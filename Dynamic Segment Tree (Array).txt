@@ -1,0 +1,24 @@
+struct node {
+	ll value = 0, l = -1, r = -1;
+};
+
+struct dynamic_seg_tree {
+	ll nxt = 2;
+	vector<node> tree = vector<node>(3000000);
+	ll update(ll n, ll start, ll end, ll target, ll val) {
+		if (n==-1) return 0;
+		if (target < start || target > end) return tree[n].value;
+		if (start == end) return tree[n].value = val;
+		ll mid = (start+end)/2;
+		if (target <= mid) {
+			if (tree[n].l == -1) tree[n].l = nxt++;
+		} else if (tree[n].r == -1) tree[n].r = nxt++;
+		return tree[n].value = (update(tree[n].l, start, mid, target, val) + update(tree[n].r, mid + 1, end, target, val));
+	}
+	ll get(ll n, ll start, ll end, ll left, ll right) {
+		if (n == -1 || end < left || start > right) return 0;
+		if (start >= left && end <= right) return tree[n].value;
+		ll mid = (start+end)/2;
+		return get(tree[n].l, start, mid, left, right) + get(tree[n].r, mid + 1, end, left, right);
+	}
+};

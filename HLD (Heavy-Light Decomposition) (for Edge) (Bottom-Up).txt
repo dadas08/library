@@ -1,0 +1,88 @@
+// 숫자 매기기
+int DFS(int node) {
+	weight[node] = 1;
+	for (auto& i : adj[node]) {
+		if (pa[node] ^ i) {
+			pa[i] = node;
+			weight[node] += DFS(i);
+			int& com = adj[node][0];
+			// 가장 큰 간선을 앞으로 꺼냄
+			if (com == pa[node] || weight[com] < weight[i])
+				swap(com, i);
+		}
+	}
+	return weight[node];
+}
+
+void HLD(int node) {
+	idx[node] = cnt++;
+	for (auto i : adj[node]) {
+		if (i != pa[node]) {
+			top[i] = i == adj[node][0] ? top[node] : i;
+			HLD(i);
+		}
+	}
+}
+
+void init() {
+	for (int i = 1; i < N; ++i) {
+		if (pa[Edge[i].f.s] == Edge[i].f.f)
+			swap(Edge[i].f.s, Edge[i].f.f);
+		tree[len + idx[Edge[i].f.f]] = Edge[i].s;
+	}
+
+	for (int i = len - 1; i > 0; --i) {
+		tree[i] = max(tree[i * 2], tree[i * 2 + 1]);
+	}
+}
+
+void update(int i, int cost) {
+	tree[i += len] = cost;
+	i >>= 1;
+	for (; i > 0; i >>= 1) {
+		tree[i] = max(tree[i * 2], tree[i * 2 + 1]);
+	}
+}
+
+int get(int l, int r) {
+	l += len;
+	r += len;
+	int res = 0;
+	for (; l <= r; l >>= 1, r >>= 1) {
+		if (l & 1)
+			res = max(res, tree[l++]);
+		if (!(r & 1))
+			res = max(res, tree[r--]);
+	}
+	return res;
+}
+
+int query(int A, int B) {
+	int res = 0;
+	while (top[A] != top[B]) {
+		if (weight[top[A]] < weight[top[B]])
+			swap(A, B);
+		res = max(res, get(idx[top[B]], idx[B]));
+		B = pa[top[B]];
+	}
+	if (idx[A] > idx[B])
+		swap(A, B);
+	res = max(res, get(idx[A] + 1, idx[B]));
+	return res;
+}
+
+void setting() {
+	cin >> N;
+	len = pow(2, ceil(log2(N)));
+
+	for (int i = 1; i < N; ++i) {
+		cin >> Edge[i].f.f >> Edge[i].f.s >> Edge[i].s;
+		Edge[i].f.f--;
+		Edge[i].f.s--;
+		adj[Edge[i].f.f].emplace_back(Edge[i].f.s);
+		adj[Edge[i].f.s].emplace_back(Edge[i].f.f);
+	}
+	DFS(0);
+	HLD(0);
+	init();
+}

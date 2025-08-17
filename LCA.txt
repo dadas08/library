@@ -1,0 +1,88 @@
+int N;
+int sparse[100001][18];
+int depth[100001];
+int max_height;
+vi adj[100001];
+
+void input() {
+	cin >> N;
+	for (int i = 0; i<N-1; i++) {
+		int a, b;
+		cin >> a >> b;
+		adj[a].pb(b);
+		adj[b].pb(a);
+	}
+}
+
+//DFS(1, 1, 0); 로 호출하셈 
+void DFS(int node, int parent, int dep) {
+
+	sparse[node][0] = parent;
+	depth[node] = dep;
+
+	for (auto i : adj[node]) {
+		if (i == parent) continue;
+		DFS(i, node, dep+1);
+	}
+}
+
+void getMaxHight() {
+	int temp = N, cnt=0;
+	while(temp >1) {
+		temp = temp>>1;
+		++cnt;
+	}
+	max_height = cnt;
+}
+
+void putSparse() {
+
+	for(int k = 1 ; k<=max_height ; ++k)
+		for(int idx=1; idx<=N ; ++idx)
+			if(sparse[idx][k-1] != 0)
+				sparse[idx][k] = sparse[sparse[idx][k-1]][k-1];
+}
+
+int LCA(int a, int b) {
+
+	if(depth[a] != depth[b]) {
+		if(depth[a] < depth[b])
+			swap(a, b);
+
+		int dif = depth[a] - depth[b];
+		for(int i =0; dif>0 ; ++i) {
+			if(dif & 0x1)
+				a = sparse[a][i];
+			dif = dif>>1;
+		}
+	}
+
+	if(a != b) {
+		for( int k = max_height; k>=0 ; --k )
+			if(sparse[a][k] != 0 && sparse[a][k] != sparse[b][k]) {
+				a = sparse[a][k];
+				b = sparse[b][k];
+			}
+
+		a = sparse[a][0];
+	}
+
+	return a;
+}
+
+ll dst(int a, int b) {
+	ll lca =  LCA(a,b);
+	return (-(depth[lca]-depth[a]+depth[lca]-depth[b]));
+}
+
+int goUP(int at, ll K) {
+	ll a = at;
+	for (ll i = 0; i<=max_height; i++) {
+		if (K&1) a = sparse[a][i];
+		K >>= 1;
+	}
+	return a;
+}
+
+// input , DFS(1,1,0), getMaxhight, putSparse 순서대로 호출
+// N 따로 전역으로 정의되어있음 ! 주의 !

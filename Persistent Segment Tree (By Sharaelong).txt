@@ -1,0 +1,70 @@
+struct PersistentSegmentTree {
+	int size;
+	int last_root;
+	vector<int> tree, l, r;
+
+	PersistentSegmentTree() {}
+	PersistentSegmentTree(int _size) {
+		size = _size;
+		init(0, size-1);
+		last_root = 0;
+	}
+
+	void add_node() {
+		tree.push_back(0);
+		l.push_back(-1);
+		r.push_back(-1);
+	}
+	
+	int init(int nl, int nr) {
+		int n = tree.size();
+		add_node();
+		if (nl == nr) {
+			tree[n] = 0;
+			return n;
+		}
+		int mid = (nl + nr) / 2;
+		l[n] = init(nl, mid);
+		r[n] = init(mid+1, nr);
+		return n;
+	}
+
+	void increment(int ori, int pos, int nl, int nr) {
+		int n = tree.size();
+		add_node();
+		if (nl == nr) {
+			tree[n] = tree[ori] + 1;
+			return;
+		}
+
+		int mid = (nl + nr) / 2;
+		if (pos <= mid) {
+			l[n] = tree.size();
+			r[n] = r[ori];
+			increment(l[ori], pos, nl, mid);
+		} else {
+			l[n] = l[ori];
+			r[n] = tree.size();
+			increment(r[ori], pos, mid+1, nr);
+		}
+		tree[n] = tree[l[n]] + tree[r[n]];
+	}
+
+	void increment(int pos) {
+		int new_root = tree.size();
+		increment(last_root, pos, 0, size-1);
+		last_root = new_root;
+	}
+
+	int query(int a, int b, int n, int nl, int nr) {
+		if (n == -1) return 0;
+		if (b < nl || nr < a) return 0;
+		if (a <= nl && nr <= b) return tree[n];
+		int mid = (nl + nr) / 2;
+		return query(a, b, l[n], nl, mid) + query(a, b, r[n], mid+1, nr);
+	}
+
+	int query(int a, int b, int root) {
+		return query(a, b, root, 0, size-1);
+	}
+};

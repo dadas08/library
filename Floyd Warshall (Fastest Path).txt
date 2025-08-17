@@ -1,0 +1,43 @@
+// O(V^3)
+int V, E;
+int arr[401][401]; // V * V
+
+//int bef[401][401]; // 역추적
+
+void floyd() {
+	for (int k = 1; k <= V; k++) {
+		for (int i = 1; i <= V; i++) {
+			for (int j = 1; j <= V; j++) {
+				if (arr[i][j] > arr[i][k] + arr[k][j]) {
+					arr[i][j] = arr[i][k] + arr[k][j];
+//					bef[i][j] = bef[i][k]; // 역추적
+				}
+			}
+		}
+	}
+}
+
+void input() {
+	cin >> V >> E;
+	for (int i = 1; i <= V; i++) {
+		for (int j = 1; j <= V; j++) {
+			if (i == j) arr[i][j] = 0;
+//			bef[i][j] = j; // 역추적
+			if (i != j) arr[i][j] = iINF/2;
+		}
+	}
+	for (int i = 0; i < E; i++) {
+		int a, b, c;
+		cin >> a >> b >> c;
+		arr[a][b] = c;
+	}
+}
+
+//vi path;
+//while(true) {
+////	u -> v
+//	u = bef[u][v];
+//	path.pb(u);
+//	if(u == v)
+//		break;
+//}

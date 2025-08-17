@@ -1,0 +1,81 @@
+struct Edge {   // u -> v
+	ll v, cap, ref;
+	Edge(ll v, ll cap, ll ref) :v(v), cap(cap), ref(ref) {}
+};
+
+class Dinic {
+		ll S, T;
+		vector<vector<Edge> > edges;    // graph
+		// level: 레벨 그래프, next_v: DFS에서 flow 계산 시 역추적에 사용
+		vector<ll> level, next_v;
+
+	public:
+		Dinic(ll MAX_V, ll S, ll T):S(S), T(T) {
+			edges.resize(MAX_V);
+			level.resize(MAX_V);
+			next_v.resize(MAX_V);
+		}
+
+		void addEdge(ll u, ll v, ll cap, bool inv) {
+			edges[u].emplace_back(v, cap, (int)edges[v].size());
+			edges[v].emplace_back(u, inv ? cap : 0, (int)edges[u].size() - 1);
+		}
+
+		bool bfs() {
+			fill(level.begin(), level.end(), -1);
+
+			queue<ll> q;
+			level[S] = 0;
+			q.push(S);
+
+			while (!q.empty()) {
+				ll u = q.front();
+				q.pop();
+				for (auto edge : edges[u]) {
+					ll v = edge.v, cap = edge.cap;
+
+					if (level[v] == -1 && cap > 0) {
+						level[v] = level[u] + 1;
+						q.push(v);
+					}
+				}
+			}
+			return level[T] != -1;
+		}
+
+		void reset_next_v() {
+			fill(next_v.begin(), next_v.end(), 0);
+		}
+
+		ll dfs(ll u, ll max_flow) {
+			if (u == T)
+				return max_flow;
+
+			for (ll &i = next_v[u]; i < edges[u].size(); i++) {
+				ll v = edges[u][i].v, cap = edges[u][i].cap;
+
+				if (level[u] + 1 == level[v] && cap > 0) {
+					ll flow = dfs(v, min(max_flow, cap));
+
+					if (flow > 0) {
+						edges[u][i].cap -= flow;
+						edges[v][edges[u][i].ref].cap += flow;
+						return flow;
+					}
+				}
+			}
+			return 0;
+		}
+};
+
+Dinic dnc(10001, 1, 10000);
+ll run(ll source) {
+	ll RES = 0;
+	while (dnc.bfs()) {
+		dnc.reset_next_v();
+		ll k = dnc.dfs(source, iINF);
+		if (!k)break;
+		RES += k;
+	}
+	return RES;
+}

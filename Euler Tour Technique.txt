@@ -1,0 +1,59 @@
+// tree의 사이즈는 무조건 N의 2배 이상! (4배 적정)
+const ll MAX_N = 2000000;
+const ll RANGE_OUT = 0;
+#define unit ll
+unit F(unit a, unit b) {
+	return a+b;
+}
+unit tree[(MAX_N+1)*4];
+
+unit update(int node, int start, int end, int target, unit value) {
+	if (target < start || end < target) return tree[node];
+	if (start == end) return tree[node] += value;
+	int mid = (start+end)/2;
+	return tree[node] = F(update(node*2, start , mid , target, value) , update(node*2+1,mid+1,end, target, value));
+}
+// get 할때 구간 나갈때 반환값 조심
+unit get(int node, int start, int end, int left, int right) {
+	if (right < start || end < left) return RANGE_OUT;
+	if (left <= start && end <= right) return tree[node];
+	int mid = (start+end)/2;
+	return F(get(node*2, start , mid , left, right) , get(node*2+1,mid+1,end, left, right));
+}
+
+vi adj[200001];
+int siz[200001];// 자신 미포함
+int idx[200001];
+int dep[200001];
+int nxt = 1;
+ll N, M;
+int DFS(int node, int par,int de) {
+	idx[node] = nxt++;
+	dep[node] = de;
+	for (auto i : adj[node]) {
+		if (i == par) continue;
+		siz[node] += DFS(i, node, de+1);
+	}
+	return siz[node]+1;
+}
+
+void input() {
+	cin >> N >> M;
+//	for (int i = 1; i<N; i++) {
+//		int a, b;
+//		cin >> a >> b;
+//		adj[a].pb(b);
+//		adj[b].pb(a);
+//	}
+	
+	
+//	int J;cin>>J;// 1번 상사 
+//	for (int i = 2; i<=N; i++) {
+//		int a;
+//		cin >> a;
+//		adj[i].pb(a);
+//		adj[a].pb(i);
+//	}
+	
+	DFS(1, -1, 1);
+}

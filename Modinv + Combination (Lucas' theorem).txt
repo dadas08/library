@@ -1,0 +1,30 @@
+ll modinv(ll a, ll m) {
+	ll b = m, u = 1, v = 0;
+	while (b) {
+		ll t = a / b;
+		a -= t * b;
+		swap(a, b);
+		u -= t * v;
+		swap(u, v);
+	}
+	u %= m;
+	if (u < 0) u += m;
+	return u;
+}
+
+ll comb(ll N, ll K ,ll M) {
+	vl lst1;
+	vl lst2;
+	for (ll i = 1; i<=65; i++) lst1.pb(N%M),N /= M;
+	for (ll i = 1; i<=65; i++) lst2.pb(K%M),K /= M;
+
+	ll MUL = 1;
+	for (ll i = 0; i<65; i++) {
+		ll tmp = 1;// lst1[i] C lst2[i]
+		for (ll j = 1; j<=lst2[i]; j++)tmp*=modinv(j, M), tmp%=M;
+		for (ll j = lst1[i]; j>lst1[i]-lst2[i]; j--)tmp*=j, tmp%=M;
+		if (lst1[i] < lst2[i])tmp = 0;
+		MUL *= tmp, MUL %= M;
+	}
+	return MUL;
+}

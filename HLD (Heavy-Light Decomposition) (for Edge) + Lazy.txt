@@ -1,0 +1,134 @@
+#define MAXN 1000010
+int N, M, Q, cnt;
+vector<int> adj[MAXN];
+int top[MAXN], pa[MAXN], weight[MAXN], idx[MAXN];
+pair< pair<int, int>, int> Edge[MAXN];
+
+ll tree[MAXN * 4];
+ll lazy[MAXN * 4];
+
+ll init(ll A[], int node, int start, int end) {
+	if(start == end) return tree[node] = A[start];
+	int mid = (start + end) / 2;
+	return tree[node] = init(A, node*2, start, mid) + init(A, node*2+1, mid+1, end);
+}
+
+void update_lazy(int node, int start, int end) {
+	if(lazy[node]) {
+		tree[node] += (lazy[node] * (end - start +1));
+		if(start != end) {
+			lazy[node*2] += lazy[node];
+			lazy[node*2+1] += lazy[node];
+		}
+		lazy[node] = 0;
+	}
+}
+
+ll get(int node, int start, int end, int left, int right) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return 0;
+	if(left <= start && end <= right) return tree[node];
+	int mid = (start + end) / 2;
+	return get(node*2, start, mid, left, right) + get(node*2+1, mid+1, end, left, right);
+}
+
+void update(int node, int start, int end, int left, int right, ll diff) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return;
+	if(left <= start && end <= right) {
+		tree[node] += (diff * (end - start + 1));
+		if(start != end) {
+			lazy[node*2] += diff;
+			lazy[node*2+1] += diff;
+		}
+		return;
+	}
+
+	int mid = (start + end) / 2;
+	update(node*2, start, mid, left, right, diff);
+	update(node*2+1, mid+1, end, left, right, diff);
+	tree[node] = tree[node*2] + tree[node*2+1];
+}
+
+int DFS(int node) {
+	weight[node] = 1;
+	for (auto& i : adj[node]) {
+		if (pa[node] ^ i) {
+			pa[i] = node;
+			weight[node] += DFS(i);
+			int& com = adj[node][0];
+			if (com == pa[node] || weight[com] < weight[i])
+				swap(com, i);
+		}
+	}
+	return weight[node];
+}
+
+void HLD(int node) {
+	idx[node] = cnt++;
+	for (auto i : adj[node]) {
+		if (i ^ pa[node]) {
+			top[i] = i == adj[node][0] ? top[node] : i;
+			HLD(i);
+		}
+	}
+}
+
+void initHLD() {
+	for (int i = 1; i < N; ++i) {
+		if (pa[Edge[i].f.s] == Edge[i].f.f)
+			swap(Edge[i].f.s, Edge[i].f.f);
+		update(1, 1, N, idx[Edge[i].f.f],idx[Edge[i].f.f], Edge[i].s);
+	}
+}
+
+void updateHLD(int A, int B, ll w) {
+	while (top[A] != top[B]) {
+		if (weight[top[A]] < weight[top[B]])
+			swap(A, B);
+		update(1, 1, N, idx[top[B]], idx[B], w);
+		B = pa[top[B]];
+	}
+	if (idx[A] > idx[B])
+		swap(A, B);
+	update(1, 1, N, idx[A]+1, idx[B], w);
+}
+
+ll getHLD(int l, int r) {
+	return get(1, 1, N, l, r);
+}
+
+ll query(int A, int B) {
+	ll res = 0;
+	while (top[A] != top[B]) {
+		if (weight[top[A]] < weight[top[B]])
+			swap(A, B);
+		res += getHLD(idx[top[B]], idx[B]);
+		B = pa[top[B]];
+	}
+	if (idx[A] > idx[B])
+		swap(A, B);
+	res += getHLD(idx[A] + 1, idx[B]);
+	return res;
+}
+
+void setting() {
+	cin >> N;
+	memset(tree, 0, sizeof(tree));
+
+	for (int i = 1; i < N; ++i) {
+		cin >> Edge[i].f.f >> Edge[i].f.s >> Edge[i].s;
+		Edge[i].f.f--;
+		Edge[i].f.s--;
+		adj[Edge[i].f.f].emplace_back(Edge[i].f.s);
+		adj[Edge[i].f.s].emplace_back(Edge[i].f.f);
+	}
+	DFS(0);
+	HLD(0);
+	initHLD();
+}
+
+// 노드 번호는 0부터 시작해야함! 
+// updateHLD(x, y, w); //(update)
+// query(x, y) // query
+// 즉, u, v 받아서 u-1, v-1로 해줘야함

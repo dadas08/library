@@ -1,0 +1,9 @@
+ll phi(ll n) {
+	ll ret = n;
+	for (long long div = 2; div*div <= n; div++) {
+		if(n%div == 0) ret = ret / div * (div - 1);
+		while(n%div==0) n /= div;
+	}
+	if(n != 1) ret = ret / n * (n-1);
+	return ret;
+}

@@ -1,0 +1,11 @@
+ll fpow(ll x, ll y, ll mod) {
+	if (!y) return 1%mod;
+	x %= mod;
+	ll ret = 1;
+	while(y > 0) {
+		if(y%2 == 1) ret = (ret*x)%mod;
+		x = (x*x)%mod;
+		y /= 2;
+	}
+	return ret;
+}

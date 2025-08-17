@@ -1,0 +1,46 @@
+vi adj[100001];
+int vst[100001];
+vii danTachi;
+
+int N, M;
+int DFS(int bef, int st, int cnt) {
+	int res = cnt;
+	vst[st] = cnt;
+
+	for (int k = 0; k<adj[st].size(); k++) {
+		int i = adj[st][k];
+		if (bef == i) {
+			continue;
+		}
+		if (vst[i] == 0) {
+			int nOrd = DFS(st, i, cnt + 1);
+			if (nOrd > vst[st]) {
+				danTachi.pb({min(st, i), max(st, i)});
+			}
+			res = min(res, nOrd);
+		} else {
+			res = min(res, vst[i]);
+			continue;
+		}
+	}
+	return res;
+}
+
+void getDan() {
+	for (int i = 1; i <= N; i++) {
+		sort(adj[i].begin(), adj[i].end());
+	}
+	for (int i = 1; i<=N; i++) {
+		vst[i] = 0;
+	}
+	for (int i = 1; i<=N; i++) {
+		if (vst[i] == 0) {
+			DFS(0, i, 1);
+		}
+	}
+	sort(danTachi.begin(), danTachi.end());
+	cout << danTachi.size() << endl;
+	for (int i = 0; i<danTachi.size(); i++) {
+		cout << danTachi[i].f << " " << danTachi[i].s << endl;
+	}
+}

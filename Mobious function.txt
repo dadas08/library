@@ -1,0 +1,22 @@
+// 전처리
+int mob[1500001];
+
+void fillMob() {
+	mob[1] = 1;
+	for (int i = 1; i <1500001; i++) {
+		if (mob[i] != 0) {
+			for (int j=2*i; j<1500001; j+=i) {
+				mob[j]-=mob[i]; //포배
+			}
+		}
+	}
+}
+
+// n 이하의 squarefree 수
+ll sF(ll n) {
+	ll p = 0;
+	for (int i = 1; i< pow(n, 0.5)+1; i++) {
+		p += (ll) mob[i] *(n/((ll) pow(i, 2)));
+	}
+	return p;
+}

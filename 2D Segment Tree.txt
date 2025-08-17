@@ -1,0 +1,191 @@
+#include <bits/stdc++.h>
+// #include <ext/pb_ds/assoc_container.hpp>
+// #include <ext/pb_ds/tree_policy.hpp>
+// using namespace __gnu_pbds;
+// #define ordered_set tree<int, null_type, less<int>, rb_tree_tag,tree_order_statistics_node_update>
+// #define ordered_multiset tree<int, null_type, less_equal<int>, rb_tree_tag,tree_order_statistics_node_update>
+using namespace std;
+void _main();
+int main() {
+	cin.tie(0);
+	ios::sync_with_stdio(false);
+	_main();
+	return 0;
+}
+using ll = long long;
+using ull = unsigned long long;
+using ld = long double;
+using vi = std::vector<int>;
+using vvi = std::vector<vi>;
+using vl = std::vector<ll>;
+using vii = std::vector<pair<int, int> >;
+using vvl = std::vector<vl>;
+using vll = std::vector<pair<ll , ll> >;
+using vd = std::vector<double>;
+using vvd = std::vector<vd>;
+using vs = std::vector<std::string>;
+using vvs = std::vector<vs>;
+using vb = std::vector<bool>;
+using vvb = std::vector<vb>;
+using vc = std::vector<char>;
+using vvc = std::vector<vc>;
+using pii = std::pair<int, int>;
+using pll = std::pair<ll, ll>;
+using piil = std::pair<pair<int, int>, ll>;
+using mii = std::map<int, int>;
+using mll = std::map<ll, ll>;
+using pql = std::priority_queue<ll>;
+using pqi = std::priority_queue<int>;
+using pqiil = std::priority_queue<pair<pair<int, int>, ll> >;
+using pqii = std::priority_queue<pair<int, int> >;
+
+#define pb push_back
+#define ps push
+#define eb emplace_back
+#define is insert
+#define er erase
+#define f first
+#define s second
+#define lb lower_bound
+#define ub upper_bound
+#define sf(i) sizeof(i)
+#define endl "\n"
+#define sz(v) ((int)(v).size())
+#define all(v) (v).begin(), (v).end()
+#define rep(i, L, R) for(ll i = L;i<=R;i++)
+#define pcis precision
+
+template<typename T>
+struct infinity {
+	static constexpr T max=std::numeric_limits<T>::max();
+	static constexpr T min=std::numeric_limits<T>::min();
+	static constexpr T value=std::numeric_limits<T>::max()/2;
+	static constexpr T mvalue=std::numeric_limits<T>::min()/2;
+};
+template<typename T>constexpr T INF=infinity<T>::value;
+constexpr ll lINF=INF<ll>;
+constexpr int iINF = INF<int>;
+constexpr ld PI = 3.1415926535897932384626;
+
+
+ll N, M;
+
+#define unit ll
+unit A[1025][1025];
+vector<vector<unit>> tree;
+
+const unit RANGE_OUT = 0;
+
+unit F(unit a, unit b) {
+	return a+b;
+}
+
+void init_y(ll node, ll left, ll right, ll xnode, ll idx) {
+	if (left == right) {
+		tree[xnode][node] = A[idx][left];
+		return;
+	}
+
+	init_y(node * 2, left, (left + right) / 2, xnode, idx);
+	init_y(node * 2 + 1, (left + right) / 2 + 1, right, xnode, idx);
+
+	tree[xnode][node] = F(tree[xnode][node * 2],tree[xnode][node * 2 + 1]);
+}
+
+void init_x(ll node, ll left, ll right) {
+	if (left == right) {
+		init_y(1, 1, N, node, left);
+		return;
+	}
+
+	init_x(node * 2, left, (left + right) / 2);
+	init_x(node * 2 + 1, (left + right) / 2 + 1, right);
+
+	for (ll i = 1; i < tree[node].size(); i++) {
+		tree[node][i] = F(tree[node * 2][i],tree[node * 2 + 1][i]);
+	}
+}
+
+void update_y(ll node, ll left, ll right, ll y, ll xnode, unit val) {
+	if (left > y || right < y) return;
+	if (left == right) {
+		tree[xnode][node] = val;
+		for (ll i = xnode >> 1; i >= 1; i >>= 1) {
+			tree[i][node] = F(tree[i * 2][node], tree[i * 2 + 1][node]);
+		}
+		return;
+	}
+
+	update_y(node * 2, left, (left + right) / 2, y, xnode, val);
+	update_y(node * 2 + 1, (left + right) / 2 + 1, right, y, xnode, val);
+
+	tree[xnode][node] = F(tree[xnode][node * 2], tree[xnode][node * 2 + 1]);
+	for (ll i = xnode >> 1; i >= 1; i >>= 1) {
+		tree[i][node] = F(tree[i * 2][node], tree[i * 2 + 1][node]);
+	}
+}
+
+void update_x(ll node, ll left, ll right, ll x, ll y, unit val) {
+	if (left > x || right < x) return;
+	if (left == right) {
+		update_y(1, 1, N, y, node, val);
+		return;
+	}
+
+	update_x(node * 2, left, (left + right) / 2, x, y, val);
+	update_x(node * 2 + 1, (left + right) / 2 + 1, right, x, y, val);
+}
+
+unit get_y(ll node, ll left, ll right, ll y1, ll y2, ll xnode) {
+	if (right < y1 || left > y2) return RANGE_OUT;
+	if (y1 <= left && right <= y2) {
+		return tree[xnode][node];
+	}
+
+	unit l = get_y(node * 2, left, (left + right) / 2, y1, y2, xnode);
+	unit r = get_y(node * 2 + 1, (left + right) / 2 + 1, right, y1, y2, xnode);
+
+	return F(l, r);
+}
+
+unit get_x(ll node, ll left, ll right, ll x1, ll x2, ll y1, ll y2) {
+	if (x1 > right || x2 < left) return RANGE_OUT;
+	else if (x1 <= left && right <= x2) return get_y(1, 1, N, y1, y2, node);
+
+	unit l = get_x(node * 2, left, (left + right) / 2, x1, x2, y1, y2);
+	unit r = get_x(node * 2 + 1, (left + right) / 2 + 1, right, x1, x2, y1, y2);
+
+	return F(l, r);
+}
+
+
+void initinit() {
+	cin >> N >> M;
+	ll tree_depth = (ll)ceil(log2(N));
+	ll tree_size = (1 << (tree_depth + 1));
+	tree = vector(tree_size, vector<unit>(tree_size));
+
+	for (ll i = 1; i <= N; i++) {
+		for (ll j = 1; j <= N; j++) {
+			cin >> A[i][j];
+		}
+	}
+
+	init_x(1, 1, N);
+
+	while (M--) {
+		ll i;
+		cin >> i;
+
+		if (i) {
+			ll x1, x2, y1, y2;
+			cin >> x1 >> x2 >> y1 >> y2;
+			cout << get_x(1, 1, N, x1, y1, x2, y2) << endl;
+		} else {
+			ll x, y, c;
+			cin >> x >> y >> c;
+
+			update_x(1, 1, N, x, y, c);
+		}
+	}
+}

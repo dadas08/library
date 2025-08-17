@@ -1,0 +1,53 @@
+#define unit ll
+#define RANGE_OUT 0
+
+unit tree[1000001 * 4];
+unit lazy[1000001 * 4];
+
+unit F(unit a, unit b) {
+	return a+b;
+}
+
+unit init(unit A[], int node, int start, int end) {
+	if(start == end) return tree[node] = A[start];
+	int mid = (start + end) / 2;
+	return tree[node] = F(init(A, node*2, start, mid) , init(A, node*2+1, mid+1, end));
+}
+
+void overlap(int node, unit diff) {
+	lazy[node] = lazy[node] + diff;
+}
+
+void update_lazy(int node, int start, int end) {
+	if(lazy[node]) {
+		tree[node] = tree[node] + (lazy[node] * (end - start +1));
+		if(start != end) {
+			overlap(node*2, lazy[node]);
+			overlap(node*2 + 1, lazy[node]);
+		}
+		lazy[node] = 0;
+	}
+}
+
+unit get(int node, int start, int end, int left, int right) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return RANGE_OUT;
+	if(left <= start && end <= right) return tree[node];
+	int mid = (start + end) / 2;
+	return F(get(node*2, start, mid, left, right) , get(node*2+1, mid+1, end, left, right));
+}
+
+void update(int node, int start, int end, int left, int right, unit diff) {
+	update_lazy(node, start, end);
+	if(right < start || left > end) return;
+	if(left <= start && end <= right) {
+		overlap(node, diff);
+		update_lazy(node, start, end);
+		return;
+	}
+
+	int mid = (start + end) / 2;
+	update(node*2, start, mid, left, right, diff);
+	update(node*2+1, mid+1, end, left, right, diff);
+	tree[node] = F(tree[node*2] , tree[node*2+1]);
+}

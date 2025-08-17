@@ -1,0 +1,49 @@
+struct PST {
+	struct Node {
+		int l, r, v;
+		Node(int l = 0, int r = 0, int v = 0) : l(l), r(r), v(v) {};
+	};
+	vector<Node> T;
+	vector<int> TR;
+
+	PST() {
+		TR.push_back(1); T.push_back(Node());
+		for (int i = 1; i < SZ * 2; ++i) T.push_back(Node());
+		for (int i = 1; i < SZ; ++i) {
+			T[i].l = i * 2;
+			T[i].r = i * 2 + 1;
+		}
+	}
+	void Update(int p, int n) {
+		int cr = T.size(), pr = TR.back();
+		TR.push_back(cr);
+		int L = 1, R = SZ;
+		while (1) {
+			int mid = (L + R) >> 1;
+			Node cur = T[pr];
+			cur.v += n;
+			T.push_back(cur);
+
+			if (L == R) break;
+			if (p <= mid) {
+				R = mid;
+				pr = T[pr].l;
+				cr = T[cr].l = T.size();
+			}
+			else {
+				L = mid + 1;
+				pr = T[pr].r;
+				cr = T[cr].r = T.size();
+			}
+		}
+	}
+	int _Query(int L, int R, int sL, int sR, int n) {
+		if (R < sL || sR < L) return 0;
+		if (L <= sL && sR <= R) return T[n].v;
+		int mid = (sL + sR) >> 1;
+		return _Query(L, R, sL, mid, T[n].l) + _Query(L, R, mid + 1, sR, T[n].r);
+	}
+	int Query(int L, int R, int k) {
+		return _Query(L, R, 1, SZ, TR[k]);
+	}
+} T;

@@ -1,0 +1,35 @@
+const int MAX_N = 1e6;
+ll A[MAX_N];
+ll sorted[MAX_N];
+vi SOR[MAX_N*2];
+
+void update(int bucket, int node, int start, int end, int x) {
+	if(node<start || end<node) return;
+	SOR[bucket].pb(x);
+	if(start != end) {
+		update(bucket*2, node, start, (start+end)/2, x);
+		update(bucket*2+1, node, (start+end)/2+1, end, x);
+	}
+}
+
+int get(int bucket, int start, int end, int left, int right, int x) {
+	if(left>end || right<start) return 0;
+	if(left<=start && end<=right) return upper_bound(all(SOR[bucket]), x) - SOR[bucket].begin();
+	return get(bucket*2, start, (start+end)/2, left, right, x) + get(bucket*2+1, (start+end)/2+1, end, left, right, x);
+}
+
+void sortTree() {
+	for(int i=0; i<MAX_N*2; i++) sort(all(SOR[i]));
+}
+
+// N값 줘야함 주의 
+ll getKth(ll N,ll lf, ll ri, ll K) {
+	ll a=lf, b=ri, c=K;
+	ll left = -1e9, right = 1e9;
+	while(left<=right) {
+		ll mid = (left+right)>>1;
+		if(get(1, 1, N, a, b, mid) < c) left=mid+1;
+		else right = mid-1;
+	}
+	return left;
+}

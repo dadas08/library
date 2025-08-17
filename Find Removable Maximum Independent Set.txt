@@ -1,0 +1,41 @@
+vi adj[250000];
+ll w[250000];
+ll dp[250000]; // 이 노드 선택할때 서브트리 최대집합
+bool canDELETE[250000];// 그 노드를 지워도 최대 독립집합 크기가 안 변하는지 여부
+
+// DP를 2개로 쪼갬
+void DFS1(int node, int par) {
+	dp[node] = 1;
+	w[node] = 0;
+	for (auto i : adj[node]) {
+		if (i == par) continue;
+		DFS1(i, node);
+		dp[node] += w[i];
+		w[node] += max(dp[i], w[i]);
+	}
+}
+
+bool vst[250000][3];
+// 역추적 ? 느낌으로 평화로운 점 셈
+void DFS2(int node, int par, bool can) {
+	if(vst[node][can]) return;
+	if(!can) canDELETE[node] = true;// 지울 수 있음
+	vst[node][can] = 1;
+	for (auto i : adj[node]) {
+		if (i == par) continue;
+		if(can || w[i] >= dp[i]) DFS2(i, node, false);
+		if(!can && w[i] <= dp[i]) DFS2(i, node, true);
+	}
+}
+
+void init() {
+	DFS1(1, -1);
+	// cnt에서 안되는 경우 뺌
+
+	if(w[1] >= dp[1]) {
+		DFS2(1, -1, false);
+	}
+	if(dp[1] >= w[1]) {
+		DFS2(1, -1, true);
+	}
+}
