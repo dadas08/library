@@ -1,0 +1,17 @@
+#define MAXN 1000000
+ll to[MAXN+1];// 간선 
+ll sparse[MAXN+1][63];// 2^63
+void putSparse() {
+	for (ll i = 1;i<=MAXN;i++)sparse[i][0] = to[i];
+	for (ll j = 1;j<=62;j++)for (ll i = 1;i<=MAXN;i++)sparse[i][j] = sparse[sparse[i][j-1]][j-1];
+}
+
+ll get(ll start, ll how) {
+	ll at = start;
+	ll h = how;
+	for (ll i = 0;i<=62;i++) {
+		if (h&1)at = sparse[at][i];
+		h>>=1;
+	}
+	return at;
+}

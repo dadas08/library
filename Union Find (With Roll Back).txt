@@ -1,0 +1,26 @@
+struct UnionFindWithRollback {
+    long long parent[500100];
+    stack<tuple<int,int,int>> S;
+    UnionFindWithRollback(){
+        memset(parent, -1, sizeof(parent));
+    }
+    int find(int x){
+        if(parent[x]<0) return x;
+        return find(parent[x]);
+    }
+    bool uni(int x, int y){
+        x = find(x), y = find(y);
+        if(x == y) return 0;
+        if(parent[x] < parent[y]) swap(x,y);
+        S.push({x, y, parent[x]});
+        parent[y] += parent[x];
+        parent[x] = y;
+        return 1;
+    }
+    void rollback(){
+        int x = get<0>(S.top()), y = get<1>(S.top()), sz = get<2>(S.top());
+        parent[y] -= sz;
+        parent[x] = sz;
+        S.pop();
+    }
+};

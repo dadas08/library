@@ -1,0 +1,110 @@
+// tree의 사이즈는 무조건 N의 2배 이상! (4배 적정)
+const ll MAX_N = 300000;
+vll adj[(MAX_N+1)*10];
+ll dist[(MAX_N+1)*10];
+const ll ADD = MAX_N*4;
+ll nodeCNT = MAX_N*8;
+void init(ll node, ll start, ll end) {
+	if (start == end) {
+		adj[node + ADD].pb({node, 0});// down -> up으로 이어줌
+		return;
+	}
+	ll mid = (start+end)/2;
+	init(node*2, start , mid);
+	init(node*2+1,mid+1,end);
+	adj[node*2].pb({node, 0});// 자식에서 부모로 올라옴
+	adj[node*2+1].pb({node, 0});
+	adj[node + ADD].pb({node*2 + ADD, 0});// 부모에서 자식으로 내려감
+	adj[node + ADD].pb({node*2+1 + ADD, 0});
+	return;
+}
+
+vl lstSTART;
+vl lstEND;
+
+// up에서 출발
+void updateSTART(ll node, ll start, ll end, ll left, ll right) {
+	if (right < start || end < left) return;
+	if (left <= start && end <= right) {
+		lstSTART.pb(node);
+		return;
+	}
+	int mid = (start+end)/2;
+	updateSTART(node*2, start , mid , left, right);
+	updateSTART(node*2+1,mid+1,end, left, right);
+}
+
+// down에서 도착
+void updateEND(ll node, ll start, ll end, ll left, ll right) {
+	if (right < start || end < left) return;
+	if (left <= start && end <= right) {
+		lstEND.pb(node + ADD);
+		return;
+	}
+	int mid = (start+end)/2;
+	updateEND(node*2, start , mid , left, right);
+	updateEND(node*2+1,mid+1,end, left, right);
+}
+
+ll N;// N 있음 주의!
+void addEdge(ll S, ll E, ll X, ll Y, ll cost) {
+	// [S, E]에서 [X, Y] 로 간선 잇기
+	nodeCNT ++;
+	updateSTART(1, 1, N, S, E);
+	updateEND(1, 1, N, X, Y);
+	for (auto i : lstSTART) adj[i].pb({nodeCNT, cost});
+	for (auto i : lstEND) adj[nodeCNT].pb({i, 0});
+	lstSTART.clear();
+	lstEND.clear();
+	return;
+}
+
+// get 할때 구간 나갈때 반환값 조심
+ll get(ll node, ll start, ll end, ll at) {
+	if (start == end) return node;
+	ll mid = (start+end)/2;
+	if (at <= mid) return get(node*2, start, mid, at);
+	else return get(node*2+1, mid+1, end, at);
+}
+
+void run_dijkstra(ll startNODE) {
+	rep(i, 0, (MAX_N+1)*10 - 1) dist[i] = lINF;
+	ll startNODE_henkan = get(1, 1, N, startNODE);
+	dist[startNODE_henkan] = 0;
+	priority_queue<pll, vll, greater<pll>> pq;
+	pq.ps({0, startNODE_henkan});
+
+	while (!pq.empty()) {
+		auto [cost, node] = pq.top();
+		pq.pop();
+		if (dist[node] < cost) continue;
+		for (auto [i, cost2] : adj[node]) {
+			if (dist[i] > cost + cost2) {
+				dist[i] = cost + cost2;
+				pq.ps({cost+cost2, i});
+			}
+		}
+	}
+	return;
+}
+
+void input() {
+	ll K, M;
+	cin >> N >> M >> K;
+
+	init(1, 1, N);
+
+	while (M--) {
+		ll a, b, c, d, e;
+		cin >>a>>b>>c>>d>>e;
+		addEdge(b, c, d, e, a);
+	}
+
+	run_dijkstra(K);
+
+	rep(i, 1, N) {
+		ll at = get(1, 1, N, i);
+		cout << (dist[at] == lINF?-1:dist[at]) << " ";
+	}
+	cout << endl;
+}

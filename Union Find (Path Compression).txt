@@ -1,0 +1,27 @@
+#define MXN 1000000
+ll p[MXN+1], w[MXN+1];
+// x번 정점의 루트와, (x의 무게 - 루트의 무게)를 반환함.
+pll find(int x) {
+	if (p[x] < 0) return {x, 0};
+	auto [root, weigh] = find(p[x]);
+	p[x] = root;
+	w[x] = weigh + w[x];
+
+	return {root, w[x]};
+}
+
+// b를 a에 ww의 비용으로 단다 (b가 a보다 ww만큼 더 무겁다)
+void uni(int a, int b, ll ww) {
+	auto [ar, aw] = find(a);
+	auto [br, bw] = find(b);
+
+	if (ar == br) return;
+	p[br] = ar;
+
+	w[br] = aw - bw + ww;
+}
+
+void init(int N) {
+	fill(p, p+N+1, -1);
+	fill(w, w+N+1, 0);
+}

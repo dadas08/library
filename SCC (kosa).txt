@@ -1,0 +1,55 @@
+int V, E;
+vvi adj;
+stack<int> st;
+vi vst;
+vector<bool> is_scc;
+vvi sccs;
+int order=0;
+
+int FindSCC(int node) {
+	int ord = vst[node] = ++order;
+	int tugi;
+	st.push(node);
+
+	for(int i=0 ; i<adj[node].size() ; ++i) {
+		tugi = adj[node][i];
+		if(vst[tugi] == -1)
+			ord = min(ord, FindSCC(tugi));
+		else if(!is_scc[tugi])
+			ord = min(ord, vst[tugi]);
+	}
+	if(ord == vst[node]) {
+		int temp;
+		vi atarasii;
+		while(1) {
+			temp = st.top();
+			st.pop();
+			is_scc[temp] = true;
+			atarasii.pb(temp);
+			if(temp == node)
+				break;
+		}
+
+		sccs.pb(atarasii);
+	}
+	return ord;
+}
+
+
+void getSCC() {
+	cin>>V>>E;
+
+	adj = vvi(V+1);
+	is_scc = vector<bool>(V+1, false);
+	vst = vi(V+1, -1);
+
+	int a,b;
+	for(int i=0; i<E ; ++i) {
+		cin>>a>>b;
+		adj[a].pb(b);
+	}
+
+	for(int i =1; i<=V ; ++i)
+		if(vst[i] == -1)
+			FindSCC(i);
+}

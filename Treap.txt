@@ -1,0 +1,194 @@
+struct RAND {
+	random_device rg;
+	mt19937 rd;
+	RAND() {
+		rd.seed(rg());
+	}
+
+	// 랜덤 하나 뽑기
+	ll rand(ll l = 0, ll r = 1000000000) {
+		return uniform_int_distribution<int>(l, r)(rd);
+	}
+} gen;
+
+struct const_data_Node {
+	ll x;
+	bool flip;
+};
+
+struct data_Node {
+	ll SUM;
+	ll left;
+	ll right;
+	ll MX;
+};
+
+data_Node F(data_Node a, data_Node b) {
+	data_Node ata;
+	ata.SUM = a.SUM + b.SUM;
+	ata.left = max(a.left, a.SUM + b.left);
+	ata.right = max(a.right + b.SUM, b.right);
+	ata.MX = max(max(a.MX, b.MX), a.right + b.left);
+	return ata;
+}
+
+struct Node {
+	Node *l, *r, *par;
+	ll prior, siz;
+	data_Node data;
+	const_data_Node const_data;
+
+	Node (ll atat, ll xx) {
+		l = r = par = NULL;
+		const_data.x = xx;
+		const_data.flip = false;
+
+		data.left = max((ll) 0, const_data.x);
+		data.right = max((ll) 0, const_data.x);
+		data.SUM = const_data.x;
+		data.MX = max((ll) 0, const_data.x);
+
+		siz = 1;
+
+		prior = gen.rand();
+	}
+
+	void push() {
+		// 레이지 전이
+		if (const_data.flip) {
+			swap(data.left, data.right);
+			swap(l, r);
+			if (l) l->const_data.flip ^= 1;
+			if (r) r->const_data.flip ^= 1;
+			const_data.flip = 0;
+		}
+	}
+
+	Node *update() {
+		push();
+		data.left = max((ll) 0, const_data.x);
+		data.right = max((ll) 0, const_data.x);
+		data.SUM = const_data.x;
+		data.MX = max((ll) 0, const_data.x);
+		siz = 1;
+		if (l) {
+			l->par = this;
+			l->push();
+			data = F((l->data), data);
+			siz += l->siz;
+		}
+		if (r) {
+			r->par = this;
+			r->push();
+			data = F(data, (r->data));
+			siz += r->siz;
+		}
+		return this;
+	}
+};
+
+ll getsize(Node *x) {
+	if (x == NULL) return 0;
+	else return x->siz;
+}
+
+Node *uni(Node *x, Node *y) {
+	if (x == NULL) return y;
+	if (y == NULL) return x;
+	x->push();
+	y->push();
+	if((x->prior) < (y->prior)) {
+		// x->r과 y랑 합침.
+		// 그리고 니가 이제 나의 새 자식
+		x->r = uni(x->r, y);
+		return x->update();
+	} else {
+		y->l = uni(x, y->l);
+		return y->update();
+	}
+}
+
+// 쪼개서 각각의 루트를 반환
+// x의 섭트에서 앞에서 k개를 암튼 자름
+pair<Node*, Node*> split(Node *x, ll k) {
+	if(x == 0) return {0, 0};// 애초에 자를게 없음 ㅇㅇ
+	x->push();
+
+	if(getsize(x->l) + 1 == k) {
+		// 왼 + 나 == k
+		// -> 오른쪽 날림
+		Node* r = x->r;
+		x->r = 0;
+		if (r) r->par = 0;// 연 끊기
+		return {x->update(), r};// 나 + 왼 / 오  로 쪼갬
+	} else if (getsize(x->l) >= k) {
+		// 왼쪽 선에서 끝남
+		auto [zha_l, zha_r] = split(x->l, k);
+		// getsize(zha_l) == k
+		x->l = zha_r;
+		if (zha_l) zha_l->par = 0;// 나랑 연이 없음 ㅇㅇ
+		// zha_r의 par은 x가 되어야 함.
+		// 근데 만약에 그대로라면, 어차피 이미 par은 나임
+		// 아 어차피 update 과정에서 par이 내가 됨
+		return {zha_l, x->update()};
+	} else {
+		// 왼 + 나 + 오른쪽 찌끄레기
+		auto [zha_l, zha_r] = split(x->r, k - (getsize(x->l) + 1));
+		x->r = zha_l;
+		if (zha_r) zha_r->par = 0;
+		return {x->update(), zha_r};
+	}
+}
+
+// A[k] = ?
+ll get(Node *x, ll k) {
+	x->push();
+	if (getsize(x->l) + 1 == k) return x->const_data.x;
+	else if (getsize(x->l) >= k) return get(x->l, k);
+	else return get(x->r, k - (getsize(x->l) + 1));
+}
+
+Node *root;
+Node *tree[100001];
+
+void _main() {
+
+	ll N;
+	cin >>N;
+	ll A[N+1];
+	rep(i,1,N) cin >> A[i];
+
+	root = NULL;
+	rep(i,1,N) {
+		tree[i] = new Node(i, (A[i] == 1?1:-iINF));
+		root = uni(root, tree[i]);
+	}
+	root->par = NULL;
+
+	ll Q;
+	cin >> Q;
+	while (Q--) {
+		ll ii;
+		cin >> ii;
+		if (ii==1) {
+			ll a, b;
+			cin >> a >> b;
+			auto [L, dum] = split(root, a-1);
+			auto [x, R] = split(dum, b-a+1);
+			(x->const_data.flip) ^= 1;
+			x->push();
+			root = uni(L, x);
+			root = uni(root, R);
+		} else {
+			ll a, b;
+			cin >> a >> b;
+			auto [L, dum] = split(root, a-1);
+			auto [x, R] = split(dum, b-a+1);
+			x->push();
+			ll RES = x->data.MX;
+			cout << max((ll) 0, RES) << endl;
+			root = uni(L, x);
+			root = uni(root, R);
+		}
+	}
+}

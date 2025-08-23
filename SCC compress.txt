@@ -1,0 +1,61 @@
+#define MAX 1000001
+int id = 1, P[MAX];
+bool FNS[MAX];
+vi adj[MAX];
+stack<int> S;
+vvi SCC;
+
+int findSCCusingDFS(int x, int& id, int (& P)[MAX], bool(&FNS)[MAX],
+                    stack<int> &S, vi (& adj)[MAX], vvi& SCC) {
+	P[x] = id++;
+	S.ps(x);
+	int par = P[x];
+	for (auto y : adj[x]) {
+		if (P[y] == 0)
+			par = min(par, findSCCusingDFS(y, id, P, FNS, S, adj, SCC));
+		else if (!FNS[y])
+			par = min(par, P[y]);
+	}
+	if (par == P[x]) {
+		vector<int> scc;
+		while (x) {
+			int y = S.top();
+			S.pop();
+			scc.pb(y);
+			FNS[y] = true;
+			if (y == x) break;
+		}
+		sort(all(scc));
+		SCC.pb(scc);
+	}
+	return par;
+}
+
+// 입력을 다 받았을 때
+
+int arataNode[MAX];// 소속되어있는 새 정점
+
+vi arataAdj[MAX];
+
+ll compress(ll N) {
+	for (int i = 1; i <= N; i++) if (P[i] == 0) findSCCusingDFS(i, id, P, FNS, S, adj, SCC);
+
+	// SCC 찾음
+	ll NN = SCC.size();
+	for (ll i = 0; i<NN; i++) for (auto j : SCC[i]) arataNode[j] = i+1;
+
+	map<pii, bool> mp;// 간선 중복제거
+
+	for (ll i = 1; i<=N; i++) {
+		for (auto j : adj[i]) {
+			ll a = arataNode[i];
+			ll b = arataNode[j];
+			if (a==b)continue;
+			if (!mp[ {a,b}]) arataAdj[a].pb(b);
+			mp[{a,b}] = true;
+		}
+	}
+
+	return NN;
+
+}

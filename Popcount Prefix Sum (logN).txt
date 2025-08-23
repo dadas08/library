@@ -1,0 +1,23 @@
+ll zari[60];
+// 1~N까지의 수들의 popcount (이진법 전개에서 1 개수) 합
+void getFrequency2(ll N) {
+	ll S = 0;
+	if (N == 0) {
+		return;
+	}
+	while ((1LL<<S) <= N) {
+		S += 1;
+	}
+	S -= 1;
+	if (S == 0) {
+		zari[0]++;
+		return;
+	}
+	// 2^S가 N이하의 가장 큰 2^N 꼴
+	zari[S] += N-(1LL<<S)+1;
+	getFrequency2(N-(1LL<<S));
+	// S+1 자리 수
+	for (ll i = 0; i<S; i++) {
+		zari[i] += (1LL<<(S-1));
+	}
+}

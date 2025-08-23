@@ -1,0 +1,47 @@
+// 총 시간복잡도 NlogN (Small To Large)
+#define MXN 100000
+vi adj[MXN+1];
+// p  최대조상  up  바로위   w  무게
+int p[MXN+1], up[MXN+1];
+ll w[MXN+1];
+// x번 정점의 루트와, (x의 무게 - 루트의 무게)를 반환함.
+int find(int x) {
+	if (p[x] ==  0) return x;
+	int root = find(p[x]);
+	p[x] = root;
+
+	return root;
+}
+// find함수와 DFS 트리는 별개 
+
+int DFS(int node, int par, int sai) {
+	int sum = 1;
+	p[node] = sai;
+	up[node] = par;
+	for (auto i  adj[node]) {
+		if (i == par)continue;
+		sum += DFS(i, node, sai);
+	}
+	return sum;
+}
+
+// a를 b에 단다
+void uni(int a, int b) {
+
+	int saiA = find(a);
+	int saiB = find(b);
+	if (w[saiA]  w[saiB])swap(a,b), swap(saiA,saiB);
+	 saiA에 saiB를 담
+	 a에 b를 달음
+	
+	int K = DFS(b, a, saiA);
+	w[saiA] += K;
+	adj[a].pb(b);
+	adj[b].pb(a);
+}
+
+void init(int N) {
+	fill(p, p+N+1, -1);
+	fill(up, up+N+1, -1);
+	fill(w, w+N+1, 0);
+}

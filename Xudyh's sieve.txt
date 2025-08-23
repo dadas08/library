@@ -1,0 +1,23 @@
+#define MAXN 1000000
+ll phi[MAXN];
+unordered_map<ll, ll> mp;
+
+ll S(ll x) {
+	ll i,j;
+	if (x < MAXN) return phi[x];
+	if (mp.find(x)!=mp.end()) return mp[x];
+	ll ret = x * (x+1LL) / 2;
+	for (i = 2 ; i <= x ; i = j+1) {
+		j = x/ (x/i);
+		ret -= (j-i+1) * S(x/i);
+	}
+	return mp[x] = ret;
+}
+
+void precom() {
+	for (ll i = 1 ; i < MAXN; ++i) {
+		phi[i] += i;
+		for (ll j = 2 ; j * i < MAXN; ++j) phi[j*i] -= phi[i];
+		phi[i] += phi[i-1];
+	}
+}

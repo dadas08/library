@@ -1,0 +1,75 @@
+string str_add(string x, string y){
+	int lenx = x.length();
+	int leny = y.length();
+	int lenz = max(lenx, leny)+1;
+	vector<int> vc(lenz, 0);
+
+	reverse(x.begin(), x.end());
+	reverse(y.begin(), y.end());
+
+	for(int i = 0; i < lenx; i++) vc[i] += x[i]-'0';
+	for(int i = 0; i < leny; i++) vc[i] += y[i]-'0';
+
+	for(int i = 0; i < lenz-1; i++){
+		vc[i+1] += vc[i]/10;
+		vc[i] %= 10;
+	}
+
+	while(!vc.back()) vc.pop_back();
+	reverse(vc.begin(), vc.end());
+
+	string z;
+	for(int num : vc) z += '0'+num;
+	return z;
+}
+
+string str_mul(string x, string y){
+	int lenx = x.length();
+	int leny = y.length();
+	int lenz = lenx+leny;
+	vector<int> vc(lenz, 0);
+
+	reverse(x.begin(), x.end());
+	reverse(y.begin(), y.end());
+
+	for(int i = 0; i < lenx; i++){
+		for(int j = 0; j < leny; j++) vc[i+j] += (x[i]-'0')*(y[j]-'0');
+	}
+
+	for(int i = 0; i < lenz-1; i++){
+		vc[i+1] += vc[i]/10;
+		vc[i] %= 10;
+	}
+
+	while(!vc.back()) vc.pop_back();
+	reverse(vc.begin(), vc.end());
+
+	string z;
+	for(int num : vc) z += '0'+num;
+	return z;
+}
+
+string str_div(string x, string y){
+	int lenx = x.length();
+	int leny = y.length();
+	int lenz = lenx-leny+1;
+	vector<int> vc(lenz, 0);
+
+	ll numy = stoll(y);
+	for(int i = 0; i < lenz; i++){
+		ll numx = stoll(x.substr(0, leny+!!i));
+		vc[i] = numx/numy;
+
+		string pref = to_string(numx%numy);
+		if(x.length() <= leny+!!i) x = string(leny-pref.length(), '0')+pref;
+		else x = string(leny-pref.length(), '0')+pref+x.substr(leny+!!i);
+	}
+
+	string z;
+	bool flag = false;
+	for(int num : vc){
+		if(num) flag = true;
+		if(flag) z += '0'+num;
+	}
+	return z;
+}

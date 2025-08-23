@@ -1,0 +1,166 @@
+constexpr ll mod = 1000000007;
+
+struct MInt {
+	using M = MInt;
+	const static M G;
+	ll v {};
+
+	MInt(ll _v = 0) {
+		set_v(_v % mod + mod);
+	}
+
+	M &set_v(ll _v) {
+		v = (_v < mod) ? _v : _v - mod;
+		return *this;
+	}
+
+	explicit operator bool() const {
+		return v != 0;
+	}
+
+	M operator-() const {
+		return M() - *this;
+	}
+
+	M operator+(const M &r) const {
+		return M().set_v(v + r.v);
+	}
+
+	M operator-(const M &r) const {
+		return M().set_v(v + mod - r.v);
+	}
+
+	M operator*(const M &r) const {
+		return M().set_v(ll(v) * r.v % mod);
+	}
+
+	M operator/(const M &r) const {
+		return *this * r.inv();
+	}
+
+	M &operator+=(const M &r) {
+		return *this = *this + r;
+	}
+
+	M &operator-=(const M &r) {
+		return *this = *this - r;
+	}
+
+	M &operator*=(const M &r) {
+		return *this = *this * r;
+	}
+
+	M &operator/=(const M &r) {
+		return *this = *this / r;
+	}
+
+	bool operator==(const M &r) const {
+		return v == r.v;
+	}
+
+	bool operator!=(const M &r) const {
+		return v != r.v;
+	}
+
+	[[nodiscard]] M pow(ll n) const {
+		M x = *this, r = 1;
+		while (n) {
+			if (n & 1) r *= x;
+			x *= x;
+			n >>= 1;
+		}
+		return r;
+	}
+
+	[[nodiscard]] M inv() const {
+		return pow(mod - 2);
+	}
+
+	friend std::ostream &operator<<(std::ostream &os, const M &r) {
+		return os << r.v;
+	}
+};
+
+class Polynomial {
+	public:
+		std::vector<MInt> a;
+
+		explicit Polynomial(int n) {
+			a.resize(n + 1);
+		}
+
+		int deg() {
+			for (auto it = a.end(); it != a.begin(); it--) {
+				if (*(it - 1) == 0) a.pop_back();
+				else break;
+			}
+			return (int) a.size() - 1;
+		}
+
+		MInt &operator[](int k) {
+			return a[k];
+		}
+
+		Polynomial operator+(Polynomial &b) {
+			int d = std::max(deg(), b.deg());
+			Polynomial p(d);
+			for (int i = 0; i <= d; i++) p[i] = ((i < a.size() ? a[i] : 0) + (i < b.a.size() ? b[i] : 0));
+			return p;
+		}
+
+		Polynomial operator-(Polynomial &b) {
+			int d = std::max(deg(), b.deg());
+			Polynomial p(d);
+			for (int i = 0; i <= d; i++) p[i] = ((i < a.size() ? a[i] : 0) - (i < b.a.size() ? b[i] : 0));
+			return p;
+		}
+
+		Polynomial operator*(MInt s) {
+			int d = deg();
+			Polynomial p(d);
+			for (int i = 0; i <= d; i++) p[i] = a[i] * s;
+			return p;
+		}
+
+		Polynomial operator<<(int s) {
+			int d = deg();
+			Polynomial p(d + s);
+			for (int i = 0; i <= d; i++) p[i + s] = a[i];
+			return p;
+		}
+
+		Polynomial operator%(Polynomial &b) {
+			int d = deg(), bd = b.deg();
+			Polynomial p(d);
+			for (int i = 0; i <= d; i++) p[i] = a[i];
+			MInt inv = b[bd].inv();
+			for (int i = d; i >= bd; i--) {
+				if (p[i] == 0) continue;
+				MInt t = p[i] * inv;
+				for (int j = 0; j <= bd; j++) p[i - j] -= t * b[bd - j];
+			}
+			return p;
+		}
+
+		static std::array<MInt, 2> resultant(Polynomial &a, Polynomial &b) {
+			int n = a.deg(), m = b.deg(), sign = 1;
+			if (n < m) {
+				std::swap(a, b);
+				std::swap(n, m);
+				sign = ((n % 2) * (m % 2) == 0 ? 1 : -1);
+			}
+			if (m == 0) return {b.a.back().pow(n), 1};
+			a = a % b;
+			if (a.deg() == -1) return {0, 1};
+			MInt back = b.a.back();
+			ll power = n - a.deg();
+			auto [res, sgn] = resultant(a, b);
+			return {res * back.pow(power), sgn * sign};
+		}
+};
+
+//Polynomial a(n - 1), b(n);
+//    t.resize(n), p.resize(n), visit.resize(n, 0), first.resize(n, 0), idx.resize(n, 0);
+//    for (auto &x: a.a) std::cin >> x.v;
+//    for (auto &x: t) std::cin >> x;
+//auto [res, s] = Polynomial::resultant(a, b);

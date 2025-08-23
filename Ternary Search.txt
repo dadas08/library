@@ -1,0 +1,26 @@
+ll MAXMAX = 1e9;
+	ll low = -MAXMAX;
+	ll high = MAXMAX;
+
+	while (high-low>3) {
+		low += MAXMAX;
+		high += MAXMAX;
+		ll c1 = (low * 2 + high) / 3;
+		ll c2 = (low + high * 2) / 3;
+		c1 -= MAXMAX;
+		c2 -= MAXMAX;
+		low -= MAXMAX;
+		high -= MAXMAX;
+
+		if (f(c1) > f(c2)) low = c1;
+		else high = c2;
+	}
+
+	ll minValue = lINF;
+	ll minFunctionValue = lINF;
+	for (ll i = low; i<=high; i++) {
+		if (f(i)<minFunctionValue) {
+			minFunctionValue = f(i);
+			minValue = i;
+		}
+	}

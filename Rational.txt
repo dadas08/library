@@ -1,0 +1,55 @@
+struct ra
+{
+    ll up = 1;
+    ll down  = 1;
+};
+
+ra radd(ra a, ra b) {
+	ra c;
+	c.up = a.up*b.down+b.up*a.down;
+	c.down = a.down*b.down;
+	return c;
+}
+
+ra remp(ra a, ll em) {
+	ra c;
+	c.up = a.up*em;
+	c.down = a.down;
+	return c;
+}
+
+ra rdemp(ra a, ll em) {
+	ra c;
+	c.up = a.up;
+	c.down = a.down*em;
+	return c;
+}
+
+ra rmul(ra a, ra b) {
+	ra c;
+	c.up = a.up*b.up;
+	c.down = a.down*b.down;
+	return c;
+}
+
+ra rdiv(ra a, ra b) {
+	ra c;
+	c.up = a.up*b.down;
+	c.down = a.down*b.up;
+	return c;
+}
+
+ra rsub(ra a, ra b) {
+	return radd(a, remp(b, -1));
+}
+
+bool rsame(ra a, ra b) {
+	return (a.up*b.down==a.down*b.up);
+}
+
+ra mr(ll a, ll b) {
+	ra c;
+	c.up = a;
+	c.down = b;
+	return c;
+}

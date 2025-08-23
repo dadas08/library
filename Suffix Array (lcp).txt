@@ -1,0 +1,57 @@
+template<int SIZE = 500002, int CSIZE = 27>
+struct SuffixArray {
+	string src;
+	int len = -1;
+	int sa[SIZE], lcp[SIZE];
+
+	// 내부사용값
+	int rk[SIZE], cnt[SIZE], tmp[SIZE];
+	int o = 1;
+
+	inline bool Cmp(int a, int b) {
+		if (rk[a] != rk[b]) return rk[a] < rk[b];
+		if (a + o < len && b + o < len)
+			return rk[a + o] < rk[b + o];
+		return  a + o > b + o;
+	}
+
+	void CountSort() {
+		int m = max(rk[sa[len - 1]] + 1, CSIZE)+1;
+		fill(cnt, cnt + m, 0);
+		for (int i = 0; i < len; i++) cnt[i + o < len ? rk[i + o]+1 : 0]++;
+		for (int i = 1; i <= m; i++) cnt[i] += cnt[i - 1];
+		for (int i = len-1; i >= 0; i--) tmp[--cnt[i + o < len ? rk[i + o]+1 : 0]] = i;
+
+		fill(cnt, cnt + m, 0);
+		for (int i = 0; i < len; i++) cnt[rk[i]]++;
+		for (int i = 1; i < m; i++) cnt[i] += cnt[i - 1];
+		for (int i = len - 1; i >= 0; i--) sa[--cnt[rk[tmp[i]]]] = tmp[i];
+	}
+
+	void Init() {
+		len = src.size();
+		int p, i;
+
+		//Manber-Myers Algorithms
+		for (i = 0; i < len; i++) rk[i] = src[i] - 'a';
+		for (p = 0, o = 1; p+1 < len; o <<= 1) {
+			CountSort();
+			p = tmp[sa[0]] = 0;
+			for (int i = 1; i < len; i++)
+				tmp[sa[i]] = Cmp(sa[i - 1], sa[i]) ? ++p : p;
+			swap(tmp, rk);
+		}
+
+		//Kasai Algorithms
+		int num = 0;
+		for (int i = 0; i < len; i++) {
+			int k = rk[i];
+			if (k) {
+				while (src[i + num] == src[sa[k - 1] + num]) num++;
+				lcp[k] = num;
+				if (num) num--;
+			}
+		}
+	}
+};
+SuffixArray p;

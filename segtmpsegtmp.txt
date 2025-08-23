@@ -1,0 +1,116 @@
+#include <bits/stdc++.h>
+#pragma GCC optimize("O3")
+#pragma GCC optimize("Ofast")
+#pragma GCC optimize("unroll-loops")
+//	mt19937 engine((unsigned ll)time(NULL));
+//	uniform_int_distribution<ll> distribution(0, (ll)1e18);
+//	auto generator = bind(distribution, engine);
+//	ll x = generator();
+// #include <ext/pb_ds/assoc_container.hpp>
+// #include <ext/pb_ds/tree_policy.hpp>
+// using namespace __gnu_pbds;
+// #define ordered_set tree<int, null_type, less<int>, rb_tree_tag,tree_order_statistics_node_update>
+// #define ordered_multiset tree<int, null_type, less_equal<int>, rb_tree_tag,tree_order_statistics_node_update>
+using namespace std;
+void _main();
+int main() {
+	cin.tie(0);
+	ios::sync_with_stdio(false);
+	_main();
+	return 0;
+}
+using ll = long long;
+using ull = unsigned long long;
+using ld = long double;
+using vi = std::vector<int>;
+using vvi = std::vector<vi>;
+using vl = std::vector<ll>;
+using vii = std::vector<pair<int, int> >;
+using vvl = std::vector<vl>;
+using vll = std::vector<pair<ll , ll> >;
+using vd = std::vector<double>;
+using vvd = std::vector<vd>;
+using vs = std::vector<std::string>;
+using vvs = std::vector<vs>;
+using vb = std::vector<bool>;
+using vvb = std::vector<vb>;
+using vc = std::vector<char>;
+using vvc = std::vector<vc>;
+using pii = std::pair<int, int>;
+using pll = std::pair<ll, ll>;
+using piil = std::pair<pair<int, int>, ll>;
+using mii = std::map<int, int>;
+using mll = std::map<ll, ll>;
+using pql = std::priority_queue<ll>;
+using pqi = std::priority_queue<int>;
+using pqiil = std::priority_queue<pair<pair<int, int>, ll> >;
+using pqii = std::priority_queue<pair<int, int> >;
+
+#define pb push_back
+#define ps push
+#define eb emplace_back
+#define is insert
+#define er erase
+#define f first
+#define s second
+#define lb lower_bound
+#define ub upper_bound
+#define sf(i) sizeof(i)
+#define endl "\n"
+#define all(v) (v).begin(), (v).end()
+#define rep(i, L, R) for(ll i = L;i<=R;i++)
+#define pcis precision
+#define sz(a) ((ll) a.size())
+
+template<typename T>
+struct infinity {
+	static constexpr T max=std::numeric_limits<T>::max();
+	static constexpr T min=std::numeric_limits<T>::min();
+	static constexpr T value=std::numeric_limits<T>::max()/2;
+	static constexpr T mvalue=std::numeric_limits<T>::min()/2;
+};
+template<typename T>constexpr T INF=infinity<T>::value;
+constexpr ll lINF=INF<ll>;
+constexpr int iINF = INF<int>;
+constexpr ld PI = 3.1415926535897932384626;
+
+template<typename unit, const ll MAX_N, const unit RANGE_OUT , typename _F>
+class Segment_Tree {
+	public:
+		// tree의 사이즈는 무조건 N의 2배 이상! (4배 적정)
+		_F F;
+		Segment_Tree(_F f_) : F(f_) {}
+		
+		unit tree[(MAX_N+1)*4];
+
+		unit init(unit A[], int node, int start, int end) {
+			if (start == end) return tree[node] = A[start];
+			int mid = (start+end)/2;
+			return tree[node] = F(init(A, node*2, start , mid), init(A,node*2+1,mid+1,end));
+		}
+
+		unit update(int node, int start, int end, int target, unit value) {
+			if (target < start || end < target) return tree[node];
+			if (start == end) return tree[node] = value;
+			int mid = (start+end)/2;
+			return tree[node] = F(update(node*2, start , mid , target, value) , update(node*2+1,mid+1,end, target, value));
+		}
+		unit get(int node, int start, int end, int left, int right) {
+			if (right < left) return RANGE_OUT;
+			if (right < start || end < left) return RANGE_OUT;
+			if (left <= start && end <= right) return tree[node];
+			int mid = (start+end)/2;
+			return F(get(node*2, start , mid , left, right) , get(node*2+1,mid+1,end, left, right));
+		}
+
+};
+
+ll func(ll a, ll b) {
+	return max(a, b);
+}
+
+void _main() {
+
+	Segment_Tree<ll, 100, 0, func> tree(func);
+
+}

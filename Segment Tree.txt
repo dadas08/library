@@ -1,0 +1,29 @@
+// tree의 사이즈는 무조건 N의 2배 이상! (4배 적정)
+const ll MAX_N = 2000000;
+#define unit ll
+const unit RANGE_OUT = lINF;
+unit F(unit a, unit b) {
+	return max(a, b);
+}
+unit tree[(MAX_N+1)*4];
+
+unit init(unit A[], int node, int start, int end) {
+	if (start == end) return tree[node] = A[start];
+	int mid = (start+end)/2;
+	return tree[node] = F(init(A, node*2, start , mid), init(A,node*2+1,mid+1,end));
+}
+
+unit update(int node, int start, int end, int target, unit value) {
+	if (target < start || end < target) return tree[node];
+	if (start == end) return tree[node] = value;
+	int mid = (start+end)/2;
+	return tree[node] = F(update(node*2, start , mid , target, value) , update(node*2+1,mid+1,end, target, value));
+}
+// get 할때 구간 나갈때 반환값 조심
+unit get(int node, int start, int end, int left, int right) {
+	if (right < left) return RANGE_OUT;
+	if (right < start || end < left) return RANGE_OUT;
+	if (left <= start && end <= right) return tree[node];
+	int mid = (start+end)/2;
+	return F(get(node*2, start , mid , left, right) , get(node*2+1,mid+1,end, left, right));
+}

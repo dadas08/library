@@ -1,0 +1,39 @@
+ll _sparse[110001][21];
+vl adj[110001];
+ll _idx[110001];
+ll _id = 0;
+
+void _DFS(ll node, ll par) {
+	_sparse[node][0] = par;
+	_idx[node] = ++_id;
+	for (auto i : adj[node]) {
+		if (i==par) continue;
+		_DFS(i, node);
+	}
+	return;
+}
+
+void setting(ll N) {
+	_DFS(1, 1);
+	rep(j, 1, 20) rep(i,1,N) _sparse[i][j] = _sparse[_sparse[i][j-1]][j-1];
+}
+
+ll LCA(ll a, ll b) {
+	if (a==b) return a;
+	if (_idx[a] > _idx[b]) swap(a, b);// idx[a] < idx[b]
+	for (ll i = 20; i>=0; i--) if (_idx[a] < _idx[_sparse[b][i]]) b = _sparse[b][i];
+	return _sparse[b][0];
+}
+
+void _run() {
+	ll N;
+	cin >> N;
+	rep(i,1,N-1) {
+		ll a, b;
+		cin >> a >> b;
+		adj[a].pb(b);
+		adj[b].pb(a);
+	}
+
+	setting(N);
+}

@@ -1,0 +1,35 @@
+int sqrtN;
+ll A[1000001];
+ll bucket[4000001];
+
+void init(ll N) {
+	sqrtN=sqrt(N);// 분할
+	for(int i=1; i<=N; i++) bucket[i/sqrtN]+=A[i];
+}
+
+void update(int at, ll x) {
+	A[at]=x;
+	int idx=at/sqrtN;
+	int s=idx*sqrtN, e=s+sqrtN;
+	bucket[idx]=0;
+	for(int i=s; i<e; i++) {
+		bucket[idx]+=A[i];
+	}
+}
+
+ll get(int l, int r) {
+	ll ret=0;
+	while(l%sqrtN!=0 && l<=r) {
+		ret+=A[l];
+		l++;
+	}
+	while((r+1)%sqrtN!=0 && l<=r) {
+		ret+=A[r];
+		r--;
+	}
+	while(l<=r) {
+		ret+=bucket[l/sqrtN];
+		l+=sqrtN;
+	}
+	return ret;
+}

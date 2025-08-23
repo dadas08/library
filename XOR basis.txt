@@ -1,0 +1,29 @@
+int N;
+ll basis[61];
+void getXORbasis() {
+	cin >> N;
+	for (int i = 0; i < N; i++) {
+		ll t;
+		cin >> t;
+		for (int j = 60; j >= 0; j--) {
+			if ((t >> j) & 1) {
+				if (!basis[j]) {
+					basis[j] = t;
+					break;
+				} else {
+					t ^= basis[j];
+				}
+			}
+		}
+	}
+	ll maxSum = 0;
+	for (int i = 60; i >= 0; i--) {
+		if (basis[i]) {
+			maxSum = max({
+				maxSum,
+				maxSum ^ basis[i]
+			});
+		}
+	}
+	cout << maxSum;
+}

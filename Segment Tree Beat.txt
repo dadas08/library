@@ -1,0 +1,63 @@
+struct Node {
+	ll mx, mx2, cntmx, sum;
+};
+
+ll A[1010101];
+Node tree[4040404];
+
+Node f(Node a, Node b) {
+	if(a.mx == b.mx) return {a.mx, max(a.mx2, b.mx2), a.cntmx + b.cntmx, a.sum + b.sum};
+	if(a.mx > b.mx) swap(a, b);
+	return {b.mx, max(a.mx, b.mx2), b.cntmx, a.sum + b.sum};
+}
+
+Node init(int node, int start, int end) {
+	if(start == end) return tree[node] = {A[start], -1, 1, A[start]};
+	int mid = start + end >> 1;
+	return tree[node] = f(init(node*2, start, mid), init(node*2+1, mid+1, end));
+}
+
+void push(int node, int start, int end) {
+	if(start == end) return;
+	for(auto i : {
+	            node*2, node*2+1
+	        }) {
+		if(tree[node].mx < tree[i].mx) {
+			tree[i].sum -= tree[i].cntmx * (tree[i].mx - tree[node].mx);
+			tree[i].mx = tree[node].mx;
+		}
+	}
+}
+
+void update(int node, int start, int end, int left, int right, ll diff) {
+	push(node, start, end);
+	if(right < start || end < left || tree[node].mx <= diff) return;
+	if(left <= start && end <= right && tree[node].mx2 < diff) {
+		tree[node].sum -= tree[node].cntmx * (tree[node].mx - diff);
+		tree[node].mx = diff;
+		push(node, start, end);
+		return;
+	}
+	int mid = start + end >> 1;
+	update(node*2, start, mid, left, right, diff);
+	update(node*2+1, mid+1, end, left, right, diff);
+	tree[node] = f(tree[node*2], tree[node*2+1]);
+}
+
+ll getMax(int node, int start, int end, int left, int right) {
+	push(node, start, end);
+	if(right < start || end < left) return 0;
+	if(left <= start && end <= right) return tree[node].mx;
+	int mid = start + end >> 1;
+	return max(getMax(node*2, start, mid, left, right), getMax(node*2+1, mid+1, end, left, right));
+}
+
+ll getSum(int node, int start, int end, int left, int right) {
+	push(node, start, end);
+	if(right < start || end < left) return 0;
+	if(left <= start && end <= right) return tree[node].sum;
+	int mid = start + end >> 1;
+	return getSum(node*2, start, mid, left, right) + getSum(node*2+1, mid+1, end, left, right);
+}
+
+// https://www.acmicpc.net/problem/17474 그냥 이문제 접대용임 ㅅㄱ
